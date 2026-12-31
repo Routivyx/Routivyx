@@ -1,12 +1,14 @@
 <table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>
 
-[English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/) · [گزارش مشکل](https://github.com/Routivyx/Routivyx/issues)
+[English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/fa.html) · [گزارش مشکل](https://github.com/Routivyx/Routivyx/issues)
 
 <div dir="rtl" lang="fa">
 
 # Routivyx 3.0.0 | روتیویکس
 
 ابزار دسکتاپ ویندوز برای مدیریت DNS و عیب‌یابی شبکه. رابط فارسی راست‌به‌چپ است. ترجمهٔ انگلیسی آزمایشی و ناقص است.
+
+[دانلود نسخهٔ آزمایشی ویندوز ۶۴ بیتی](https://github.com/Routivyx/Routivyx/releases/download/v3.0.0-preview/Routivyx-3.0.0-preview-win64.zip) · [یادداشت انتشار و SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.0.0-preview)
 
 **نسخهٔ آزمایشی** · آزمون تغییر واقعی DNS با دسترسی مدیر و بازیابی پس از راه‌اندازی مجدد هنوز کامل نشده است. ابتدا با دسترسی محدود امتحان کنید.
 
@@ -16,7 +18,7 @@
 
 ## شروع سریع
 
-۱. برای اجرا از سورس، دستورهای بخش توسعه را دنبال کنید. اگر خودتان نسخهٔ قابل حمل ساختید، پوشهٔ خروجی را کامل نگه دارید. پوشهٔ `_internal` باید کنار `Routivyx.exe` بماند.
+۱. فایل ZIP را کامل استخراج کنید. نسخهٔ قابل حمل امضای دیجیتال ندارد. پوشهٔ `_internal` باید کنار `Routivyx.exe` بماند.
 ۲. برای مشاهدهٔ وضعیت و مقایسهٔ سرورها، ادامه با دسترسی محدود کافی است. تغییر DNS و بعضی ابزارهای سیستمی به دسترسی مدیر نیاز دارند.
 ۳. در نوار بالا کارت شبکه را انتخاب کنید. در «آزمایشگاه DNS» روی «شروع مقایسه» بزنید. این مرحله تنظیمات ویندوز را تغییر نمی‌دهد.
 ۴. برای تغییر DNS از «لیست سرورها» یا «افزودن DNS دستی» استفاده کنید. «فقط ذخیره» یک ورودی محلی می‌سازد.

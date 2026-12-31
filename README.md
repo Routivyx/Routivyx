@@ -1,6 +1,6 @@
 <table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>
 
-[English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/) · [گزارش مشکل](https://github.com/Routivyx/Routivyx/issues)
+[English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/) · [Report an issue](https://github.com/Routivyx/Routivyx/issues)
 
 <p align="center"><img src="assets/icon_256.png" width="88" alt=""></p>
 <h1 align="center">Routivyx</h1>
@@ -11,6 +11,10 @@
 <img src="https://img.shields.io/badge/Python-3.14-2979bc" alt="Python 3.14">
 <img src="https://img.shields.io/badge/license-GPLv3-14756c" alt="GPLv3">
 </p>
+
+[Download Windows x64 preview](https://github.com/Routivyx/Routivyx/releases/download/v3.0.0-preview/Routivyx-3.0.0-preview-win64.zip) · [Release notes and SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.0.0-preview)
+
+Extract the entire ZIP and run `Routivyx.exe` beside `_internal`. This portable build is unsigned.
 
 > **3.0.0 preview for Windows.** Start in limited mode. The desktop UI is Persian (RTL) with partial English translation. Elevated writes and recovery across reboots still need field testing.
 
