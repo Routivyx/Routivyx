@@ -1,0 +1,69 @@
+<table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>
+
+[English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/) · [گزارش مشکل](https://github.com/Routivyx/Routivyx/issues)
+
+<p align="center"><img src="assets/icon_256.png" width="88" alt=""></p>
+<h1 align="center">Routivyx</h1>
+<p align="center"><strong>Which DNS resolver answers reliably on your connection?</strong><br>Compare real DNS replies, inspect a Windows adapter and keep a way back.</p>
+
+<p align="center">
+<a href="https://github.com/Routivyx/Routivyx/actions/workflows/windows.yml"><img src="https://github.com/Routivyx/Routivyx/actions/workflows/windows.yml/badge.svg" alt="Windows tests and build"></a>
+<img src="https://img.shields.io/badge/Python-3.14-2979bc" alt="Python 3.14">
+<img src="https://img.shields.io/badge/license-GPLv3-14756c" alt="GPLv3">
+</p>
+
+> **3.0.0 preview for Windows.** Start in limited mode. The desktop UI is Persian (RTL) with partial English translation. Elevated writes and recovery across reboots still need field testing.
+
+![Routivyx DNS Lab with illustrative responses on an Ethernet adapter](docs/lab.png)
+*Sample data. Resolver order will vary by network and time.*
+
+## Try a comparison
+
+1. Run from source below. Choose limited access and check the adapter in the top bar.
+2. Press **Ctrl+K**, type `benchmark` and press Enter. Choose **شروع مقایسه**. This test leaves Windows DNS unchanged.
+3. Look at successful replies first. A resolver answering three times in 25 ms can be more useful than one answering once in 8 ms. Filter results and export visible rows to CSV.
+
+The lab asks each primary IPv4 resolver for A records of `example.com`, `iana.org` and `python.org`. Ties on response count use median latency. Spread is the slowest successful reply minus the fastest. The second server is excluded. Dashboard ping uses ICMP. Neither test establishes answer integrity, privacy or game latency.
+
+## Choose how much to change
+
+| Goal | Where to go | What happens |
+| --- | --- | --- |
+| Keep a shortlist | Catalog · لیست سرورها | Star entries for the dashboard or save custom addresses locally. |
+| Switch manually | Catalog or custom DNS | With admin access, write IPv4 DNS on the selected adapter and check the result. |
+| Undo a switch | Settings · بازیابی DNS قبلی | Restore one previous configuration per adapter. Disconnect instead requests DHCP. |
+| Evaluate automatic selection | Auto DNS · فقط سنجش | Preview scores. Automatic switching is opt-in. |
+| Diagnose a problem | Toolbox · جعبه ابزار | Inspect Wi-Fi, routes, adapter status, traffic, DNS and ping history. |
+
+Automatic selection requires three replies and two consecutive wins. When the current resolver answers all probes, the score must improve by at least 15% and 5 ms. The score includes a quarter of the response spread. Disable auto mode before a lasting manual change.
+
+**Recovery limits.** Check the adapter after VPN changes. Keep your own copy of the original settings. The DNS backup excludes terminal commands, adapter tools and repairs. These can interrupt connectivity. If a rollback fails, verify IPv4 DNS in Windows before retrying. A DoH probe does not enable encrypted system DNS.
+
+## Run and build
+
+Use PowerShell on Windows with Python 3.14. From a fresh checkout run
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m unittest -v
+python main.py --self-test
+pythonw Routivyx.pyw
+```
+
+Run `.\build.bat` in the same environment to test, package and smoke-test the EXE. Keep `dist\Routivyx\_internal` beside `Routivyx.exe`. Packaged self-test failures go to `%TEMP%\Routivyx-self-test-*.log`.
+
+**Keyboard.** F1 opens help, Ctrl+Home returns to the dashboard, Ctrl+Tab cycles pages and Ctrl+, opens settings. Use Exit in the sidebar or tray to quit fully.
+
+## Data and network use
+
+Settings, custom entries, one-step backups, profiles and history live under `%APPDATA%\Routivyx`. The connection monitor pings public hosts. Benchmarks contact the tested resolvers. Public IP lookups and online tools contact external services. Review exports before sharing. Traffic totals may count VPN traffic twice.
+
+## Contribute
+
+Start with `resolver_lab.py` for ranking, `dns_backend.py` for DNS changes, `netkit/` for network tools and `nav_registry.py` for navigation. Include a regression test with fixes. Offline tests simulate DNS writes. The offscreen self-test uses temporary data and may read local adapter status.
+
+In [issues](https://github.com/Routivyx/Routivyx/issues), include Windows version, permission mode, steps and expected behavior. Remove IPs, SSIDs and credentials. Test privileged operations only on a disposable Windows machine.
+
+© 2026 Nima Ebrahimi · [GPL-3.0-only](LICENSE) · [Vazirmatn font license](fonts/OFL.txt)

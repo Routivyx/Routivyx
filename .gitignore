@@ -1,0 +1,33 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / builds
+build/
+dist/
+*.spec.bak
+
+# Logs & temp files
+*.log
+*.tmp
+*.bak
+*.orig
+Thumbs.db
+
+# IDE / OS folder customization
+.vscode/
+.idea/
+desktop.ini
+.folder-project-icon.ico
+.ruff_cache/
+.venv/
+.env*
+*.sqlite*
+*.db
+*.csv
+/PRODUCT_REVIEW.md
+/assets/logo.png
+/website/
+/organization/
+
