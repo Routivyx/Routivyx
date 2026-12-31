@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """کارت‌های شبکه: اطلاعات کامل، IP ثابت/DHCP، MTU، MAC، IPv6، release/renew."""
 
+from i18n import tr
+
 import ipaddress
 import random
 import re
@@ -232,18 +234,18 @@ def validate_static_config(ip, mask, gateway):
     اعمالِ پروفایل از یک منطق واحد استفاده کنند.
     """
     if not validate_ipv4(ip):
-        return False, "آدرس IP معتبر نیست."
+        return False, tr('آدرس IP معتبر نیست.')
     if not validate_mask(mask):
-        return False, "Subnet mask معتبر نیست."
+        return False, tr('Subnet mask معتبر نیست.')
     if gateway:
         if not validate_ipv4(gateway):
-            return False, "آدرس Gateway معتبر نیست."
+            return False, tr('آدرس Gateway معتبر نیست.')
         try:
             net = ipaddress.IPv4Network(f"{ip}/{mask}", strict=False)
             if ipaddress.IPv4Address(gateway) not in net:
-                return False, "Gateway در همان زیرشبکه‌ی IP نیست."
+                return False, tr('Gateway در همان زیرشبکه‌ی IP نیست.')
         except Exception:
-            return False, "ترکیب IP و mask معتبر نیست."
+            return False, tr('ترکیب IP و mask معتبر نیست.')
     return True, ""
 
 
@@ -262,18 +264,18 @@ def set_static_ip(name, ip, mask, gateway="", metric=None):
         cmd += f" {int(metric)}" if metric else " 1"
     code, out = run(cmd, timeout=20)
     if code == 0:
-        return True, "IP ثابت اعمال شد."
-    return False, out.strip() or "اعمال IP ثابت ناموفق بود (به دسترسی ادمین نیاز دارد)."
+        return True, tr('IP ثابت اعمال شد.')
+    return False, out.strip() or tr('اعمال IP ثابت ناموفق بود (به دسترسی ادمین نیاز دارد).')
 
 
 def set_dhcp(name, also_dns=True):
     """کارت را به گرفتن خودکار IP (و اختیاری DNS) از DHCP برمی‌گرداند."""
     code, out = run(f'netsh interface ip set address name="{name}" source=dhcp', timeout=20)
     if code != 0:
-        return False, out.strip() or "بازگرداندن به DHCP ناموفق بود."
+        return False, out.strip() or tr('بازگرداندن به DHCP ناموفق بود.')
     if also_dns:
         run(f'netsh interface ip set dns name="{name}" source=dhcp', timeout=20)
-    return True, "کارت شبکه روی DHCP تنظیم شد."
+    return True, tr('کارت شبکه روی DHCP تنظیم شد.')
 
 
 def set_dns_servers(name, servers):
@@ -281,13 +283,13 @@ def set_dns_servers(name, servers):
     servers = [s for s in servers if validate_ipv4(s)]
     if not servers:
         code, out = run(f'netsh interface ip set dns name="{name}" source=dhcp', timeout=20)
-        return code == 0, out.strip() or "DNS روی خودکار تنظیم شد."
+        return code == 0, out.strip() or tr('DNS روی خودکار تنظیم شد.')
     code, out = run(f'netsh interface ip set dns name="{name}" static {servers[0]} primary', timeout=20)
     if code != 0:
-        return False, out.strip() or "تنظیم DNS ناموفق بود."
+        return False, out.strip() or tr('تنظیم DNS ناموفق بود.')
     for i, srv in enumerate(servers[1:], start=2):
         run(f'netsh interface ip add dns name="{name}" {srv} index={i}', timeout=15)
-    return True, "سرورهای DNS اعمال شدند."
+    return True, tr('سرورهای DNS اعمال شدند.')
 
 
 def set_enabled(name, enabled):
@@ -295,20 +297,20 @@ def set_enabled(name, enabled):
     state = "enabled" if enabled else "disabled"
     code, out = run(f'netsh interface set interface name="{name}" admin={state}', timeout=20)
     if code == 0:
-        return True, ("کارت شبکه فعال شد." if enabled else "کارت شبکه غیرفعال شد.")
-    return False, out.strip() or "تغییر وضعیت کارت ناموفق بود (دسترسی ادمین لازم است)."
+        return True, (tr('کارت شبکه فعال شد.') if enabled else tr('کارت شبکه غیرفعال شد.'))
+    return False, out.strip() or tr('تغییر وضعیت کارت ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def restart_adapter(name):
     """کارت را خاموش و دوباره روشن می‌کند — سریع‌ترین راه رفعِ اتصال گیرکرده."""
     code, out = run_ps(f'Restart-NetAdapter -Name "{name}" -Confirm:$false', timeout=45)
     if code == 0:
-        return True, "کارت شبکه ری‌استارت شد."
+        return True, tr('کارت شبکه ری‌استارت شد.')
     ok, _ = set_enabled(name, False)
     if ok:
         set_enabled(name, True)
-        return True, "کارت شبکه ری‌استارت شد."
-    return False, out.strip() or "ری‌استارت کارت ناموفق بود."
+        return True, tr('کارت شبکه ری‌استارت شد.')
+    return False, out.strip() or tr('ری‌استارت کارت ناموفق بود.')
 
 
 def set_mtu(name, mtu):
@@ -316,14 +318,14 @@ def set_mtu(name, mtu):
     try:
         mtu = int(mtu)
     except (TypeError, ValueError):
-        return False, "مقدار MTU عددی نیست."
+        return False, tr('مقدار MTU عددی نیست.')
     if not 576 <= mtu <= 9000:
-        return False, "MTU باید بین ۵۷۶ و ۹۰۰۰ باشد."
+        return False, tr('MTU باید بین ۵۷۶ و ۹۰۰۰ باشد.')
     code, out = run(
         f'netsh interface ipv4 set subinterface "{name}" mtu={mtu} store=persistent', timeout=20)
     if code == 0:
-        return True, f"MTU روی {mtu} تنظیم شد."
-    return False, out.strip() or "تغییر MTU ناموفق بود."
+        return True, tr('MTU روی {} تنظیم شد.').format(mtu)
+    return False, out.strip() or tr('تغییر MTU ناموفق بود.')
 
 
 def discover_optimal_mtu(host="8.8.8.8", progress=None):
@@ -356,8 +358,8 @@ def set_ipv6_enabled(name, enabled):
     code, out = run_ps(
         f'{verb}-NetAdapterBinding -Name "{name}" -ComponentID {IPV6_COMPONENT_ID} -Confirm:$false', timeout=30)
     if code == 0:
-        return True, ("IPv6 فعال شد." if enabled else "IPv6 غیرفعال شد.")
-    return False, out.strip() or "تغییر وضعیت IPv6 ناموفق بود."
+        return True, (tr('IPv6 فعال شد.') if enabled else tr('IPv6 غیرفعال شد.'))
+    return False, out.strip() or tr('تغییر وضعیت IPv6 ناموفق بود.')
 
 
 def is_ipv6_enabled(name):
@@ -408,28 +410,28 @@ def set_mac(name, mac):
     """MAC کارت شبکه را از راه رجیستری عوض می‌کند و کارت را ری‌استارت می‌کند."""
     clean = normalize_mac(mac)
     if not clean:
-        return False, "قالب MAC معتبر نیست (۱۲ رقم هگز)."
+        return False, tr('قالب MAC معتبر نیست (۱۲ رقم هگز).')
     if int(clean[1], 16) % 2 == 1:
-        return False, "این MAC چندپخشی (multicast) است و ویندوز قبولش نمی‌کند."
+        return False, tr('این MAC چندپخشی (multicast) است و ویندوز قبولش نمی‌کند.')
     key = _find_adapter_registry_key(name)
     if not key:
-        return False, "کلید رجیستری این کارت پیدا نشد."
+        return False, tr('کلید رجیستری این کارت پیدا نشد.')
     code, out = run_ps(
         f'Set-ItemProperty -Path "{key}" -Name NetworkAddress -Value "{clean}" -Type String -Force', timeout=20)
     if code != 0:
-        return False, out.strip() or "نوشتن در رجیستری ناموفق بود (دسترسی ادمین لازم است)."
+        return False, out.strip() or tr('نوشتن در رجیستری ناموفق بود (دسترسی ادمین لازم است).')
     ok, msg = restart_adapter(name)
-    return ok, ("MAC تغییر کرد و کارت ری‌استارت شد." if ok else f"MAC نوشته شد ولی {msg}")
+    return ok, (tr('MAC تغییر کرد و کارت ری‌استارت شد.') if ok else tr('MAC نوشته شد ولی {}').format(msg))
 
 
 def reset_mac(name):
     """MAC کارخانه‌ای را برمی‌گرداند (مقدار دستی را از رجیستری حذف می‌کند)."""
     key = _find_adapter_registry_key(name)
     if not key:
-        return False, "کلید رجیستری این کارت پیدا نشد."
+        return False, tr('کلید رجیستری این کارت پیدا نشد.')
     run_ps(f'Remove-ItemProperty -Path "{key}" -Name NetworkAddress -ErrorAction SilentlyContinue', timeout=20)
     ok, msg = restart_adapter(name)
-    return ok, ("MAC به مقدار کارخانه برگشت." if ok else msg)
+    return ok, (tr('MAC به مقدار کارخانه برگشت.') if ok else msg)
 
 
 def _find_adapter_registry_key(name):

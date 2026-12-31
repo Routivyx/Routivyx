@@ -7,6 +7,8 @@
 پیش‌فرض ویندوز برگرداند.
 """
 
+from i18n import tr
+
 import time
 
 from .runner import IS_WINDOWS, ps_json, run, run_ps
@@ -224,97 +226,90 @@ def _ipv6_global_apply(enable):
 TWEAKS = [
     {
         "id": "nagle",
-        "title": "خاموش‌کردن الگوریتم Nagle",
-        "desc": "ویندوز بسته‌های کوچک را جمع می‌کند تا یک‌جا بفرستد؛ همین «جمع‌کردن» "
-                "در بازی‌های آنلاین چند ده میلی‌ثانیه تاخیر اضافه می‌کند.",
-        "impact": "کاهش تاخیر ورودی در بازی‌های رقابتی",
-        "category": "gaming", "risk": RISK_SAFE, "restart": "کارت شبکه",
+        "title": tr('خاموش‌کردن الگوریتم Nagle'),
+        "desc": tr('ویندوز بسته‌های کوچک را جمع می‌کند تا یک‌جا بفرستد؛ همین «جمع‌کردن» در بازی‌های آنلاین چند ده میلی‌ثانیه تاخیر اضافه می‌کند.'),
+        "impact": tr('کاهش تاخیر ورودی در بازی‌های رقابتی'),
+        "category": "gaming", "risk": RISK_SAFE, "restart": tr('کارت شبکه'),
         "state": _nagle_state, "apply": _nagle_apply,
     },
     {
         "id": "throttling",
-        "title": "برداشتن محدودیت Network Throttling",
-        "desc": "ویندوز به‌طور پیش‌فرض ترافیک شبکه‌ی برنامه‌های غیرچندرسانه‌ای را "
-                "به ۱۰ بسته در میلی‌ثانیه محدود می‌کند. این محدودیت را برمی‌دارد.",
-        "impact": "پهنای باند آزادتر برای بازی و دانلود هم‌زمان",
-        "category": "gaming", "risk": RISK_SAFE, "restart": "ویندوز",
+        "title": tr('برداشتن محدودیت Network Throttling'),
+        "desc": tr('ویندوز به‌طور پیش‌فرض ترافیک شبکه‌ی برنامه‌های غیرچندرسانه‌ای را به ۱۰ بسته در میلی‌ثانیه محدود می‌کند. این محدودیت را برمی‌دارد.'),
+        "impact": tr('پهنای باند آزادتر برای بازی و دانلود هم‌زمان'),
+        "category": "gaming", "risk": RISK_SAFE, "restart": tr('ویندوز'),
         "state": _throttling_state, "apply": _throttling_apply,
     },
     {
         "id": "responsiveness",
-        "title": "پاسخ‌گویی سیستم برای بازی",
-        "desc": "سهم رزروشده‌ی CPU برای کارهای پس‌زمینه را صفر می‌کند تا بازی "
-                "و ترافیکش اولویت کامل بگیرند.",
-        "impact": "کاهش پرش فریم و تاخیر لحظه‌ای",
-        "category": "gaming", "risk": RISK_MEDIUM, "restart": "ویندوز",
+        "title": tr('پاسخ‌گویی سیستم برای بازی'),
+        "desc": tr('سهم رزروشده‌ی CPU برای کارهای پس‌زمینه را صفر می‌کند تا بازی و ترافیکش اولویت کامل بگیرند.'),
+        "impact": tr('کاهش پرش فریم و تاخیر لحظه‌ای'),
+        "category": "gaming", "risk": RISK_MEDIUM, "restart": tr('ویندوز'),
         "state": _responsiveness_state, "apply": _responsiveness_apply,
     },
     {
         "id": "games_priority",
-        "title": "اولویت بالای زمان‌بندی بازی‌ها",
-        "desc": "به زمان‌بند ویندوز می‌گوید فرایندهای دسته‌ی Games اولویت GPU و "
-                "CPU بالاتری بگیرند.",
-        "impact": "روان‌تر شدن بازی هنگام بار سنگین سیستم",
-        "category": "gaming", "risk": RISK_SAFE, "restart": "ویندوز",
+        "title": tr('اولویت بالای زمان‌بندی بازی‌ها'),
+        "desc": tr('به زمان‌بند ویندوز می‌گوید فرایندهای دسته‌ی Games اولویت GPU و CPU بالاتری بگیرند.'),
+        "impact": tr('روان‌تر شدن بازی هنگام بار سنگین سیستم'),
+        "category": "gaming", "risk": RISK_SAFE, "restart": tr('ویندوز'),
         "state": _games_priority_state, "apply": _games_priority_apply,
     },
     {
         "id": "qos",
-        "title": "آزادکردن پهنای باند رزروشده‌ی QoS",
-        "desc": "ویندوز تا ۲۰٪ پهنای باند را برای QoS کنار می‌گذارد. این مقدار را صفر می‌کند.",
-        "impact": "پهنای باند بیشتر برای دانلود و استریم",
-        "category": "bandwidth", "risk": RISK_SAFE, "restart": "ویندوز",
+        "title": tr('آزادکردن پهنای باند رزروشده‌ی QoS'),
+        "desc": tr('ویندوز تا ۲۰٪ پهنای باند را برای QoS کنار می‌گذارد. این مقدار را صفر می‌کند.'),
+        "impact": tr('پهنای باند بیشتر برای دانلود و استریم'),
+        "category": "bandwidth", "risk": RISK_SAFE, "restart": tr('ویندوز'),
         "state": _qos_state, "apply": _qos_apply,
     },
     {
         "id": "autotuning",
-        "title": "تنظیم خودکار پنجره‌ی TCP",
-        "desc": "اندازه‌ی پنجره‌ی دریافت TCP را پویا می‌کند — روی خطوط پرسرعت "
-                "و پرتاخیر (فیبر، ماهواره) تفاوت زیادی می‌سازد.",
-        "impact": "سرعت دانلود بالاتر روی خطوط پرسرعت",
+        "title": tr('تنظیم خودکار پنجره‌ی TCP'),
+        "desc": tr('اندازه‌ی پنجره‌ی دریافت TCP را پویا می‌کند — روی خطوط پرسرعت و پرتاخیر (فیبر، ماهواره) تفاوت زیادی می‌سازد.'),
+        "impact": tr('سرعت دانلود بالاتر روی خطوط پرسرعت'),
         "category": "bandwidth", "risk": RISK_SAFE, "restart": "—",
         "state": _autotuning_state, "apply": _autotuning_apply,
     },
     {
         "id": "congestion",
-        "title": "الگوریتم کنترل ازدحام CTCP",
-        "desc": "CTCP سریع‌تر از الگوریتم پیش‌فرض به پهنای باند کامل می‌رسد.",
-        "impact": "رسیدن سریع‌تر به حداکثر سرعت در دانلودها",
+        "title": tr('الگوریتم کنترل ازدحام CTCP'),
+        "desc": tr('CTCP سریع‌تر از الگوریتم پیش‌فرض به پهنای باند کامل می‌رسد.'),
+        "impact": tr('رسیدن سریع‌تر به حداکثر سرعت در دانلودها'),
         "category": "bandwidth", "risk": RISK_SAFE, "restart": "—",
         "state": _congestion_state, "apply": _congestion_apply,
     },
     {
         "id": "rss",
         "title": "Receive Side Scaling (RSS)",
-        "desc": "پردازش بسته‌های دریافتی را بین چند هسته‌ی CPU پخش می‌کند.",
-        "impact": "کاهش گلوگاه CPU روی اتصالات گیگابیتی",
+        "desc": tr('پردازش بسته‌های دریافتی را بین چند هسته‌ی CPU پخش می‌کند.'),
+        "impact": tr('کاهش گلوگاه CPU روی اتصالات گیگابیتی'),
         "category": "bandwidth", "risk": RISK_SAFE, "restart": "—",
         "state": _rss_state, "apply": _rss_apply,
     },
     {
         "id": "ecn",
-        "title": "اعلان صریح ازدحام (ECN)",
-        "desc": "به‌جای دورانداختن بسته هنگام شلوغی، مسیر شلوغی را علامت می‌زند. "
-                "روی بعضی ISPها کمک می‌کند و روی بعضی مشکل‌ساز است.",
-        "impact": "کاهش گم‌شدن بسته در شبکه‌های شلوغ",
+        "title": tr('اعلان صریح ازدحام (ECN)'),
+        "desc": tr('به‌جای دورانداختن بسته هنگام شلوغی، مسیر شلوغی را علامت می‌زند. روی بعضی ISPها کمک می‌کند و روی بعضی مشکل‌ساز است.'),
+        "impact": tr('کاهش گم‌شدن بسته در شبکه‌های شلوغ'),
         "category": "advanced", "risk": RISK_MEDIUM, "restart": "—",
         "state": _ecn_state, "apply": _ecn_apply,
     },
     {
         "id": "ipv6_off",
-        "title": "غیرفعال‌کردن سراسری IPv6",
-        "desc": "اگر ISP شما IPv6 ناقص می‌دهد، ویندوز اول IPv6 را امتحان می‌کند و "
-                "بعد از timeout به IPv4 برمی‌گردد — همین یعنی تاخیر اول هر اتصال.",
-        "impact": "رفع کندی اولیه‌ی اتصال روی شبکه‌های با IPv6 معیوب",
-        "category": "advanced", "risk": RISK_MEDIUM, "restart": "ویندوز",
+        "title": tr('غیرفعال‌کردن سراسری IPv6'),
+        "desc": tr('اگر ISP شما IPv6 ناقص می‌دهد، ویندوز اول IPv6 را امتحان می‌کند و بعد از timeout به IPv4 برمی‌گردد — همین یعنی تاخیر اول هر اتصال.'),
+        "impact": tr('رفع کندی اولیه‌ی اتصال روی شبکه‌های با IPv6 معیوب'),
+        "category": "advanced", "risk": RISK_MEDIUM, "restart": tr('ویندوز'),
         "state": _ipv6_global_state, "apply": _ipv6_global_apply,
     },
 ]
 
 CATEGORY_LABELS = {
-    "gaming": "گیمینگ و تاخیر",
-    "bandwidth": "پهنای باند و سرعت",
-    "advanced": "پیشرفته",
+    "gaming": tr('گیمینگ و تاخیر'),
+    "bandwidth": tr('پهنای باند و سرعت'),
+    "advanced": tr('پیشرفته'),
 }
 
 
@@ -336,18 +331,18 @@ def read_states():
 def apply_tweak(tweak_id, enable):
     tweak = tweak_by_id(tweak_id)
     if not tweak:
-        return False, "این بهینه‌سازی شناخته نشد."
+        return False, tr('این بهینه‌سازی شناخته نشد.')
     if not IS_WINDOWS:
-        return False, "این بهینه‌سازی فقط روی ویندوز کار می‌کند."
+        return False, tr('این بهینه‌سازی فقط روی ویندوز کار می‌کند.')
     try:
         ok, msg = tweak["apply"](enable)
     except Exception as exc:  # noqa: BLE001
-        return False, f"اعمال ناموفق بود: {exc}"
+        return False, tr('اعمال ناموفق بود: {}').format(exc)
     if ok:
-        verb = "اعمال شد" if enable else "به حالت پیش‌فرض برگشت"
-        note = f" — برای اثر کامل، {tweak['restart']} را ری‌استارت کنید." if tweak["restart"] != "—" else ""
+        verb = tr('اعمال شد') if enable else tr('به حالت پیش‌فرض برگشت')
+        note = tr(' — برای اثر کامل، {} را ری‌استارت کنید.').format(tweak['restart']) if tweak["restart"] != "—" else ""
         return True, f"«{tweak['title']}» {verb}.{note}"
-    return False, msg or "اعمال ناموفق بود (دسترسی ادمین لازم است)."
+    return False, msg or tr('اعمال ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def revert_all(on_progress=None):
@@ -379,27 +374,26 @@ def apply_gaming_preset(on_progress=None):
 # ---------------------------------------------------------------------------
 
 REPAIR_STEPS = [
-    {"id": "flushdns", "title": "پاک‌کردن کش DNS", "cmd": "ipconfig /flushdns",
-     "desc": "رکوردهای قدیمی/خرابِ کش‌شده را دور می‌ریزد.", "reboot": False},
-    {"id": "registerdns", "title": "ثبت مجدد DNS", "cmd": "ipconfig /registerdns",
-     "desc": "نام دستگاه را دوباره در DNS ثبت می‌کند.", "reboot": False},
-    {"id": "release", "title": "آزادکردن IP فعلی", "cmd": "ipconfig /release",
-     "desc": "IP گرفته‌شده از DHCP را پس می‌دهد.", "reboot": False},
-    {"id": "renew", "title": "گرفتن IP تازه", "cmd": "ipconfig /renew",
-     "desc": "IP تازه از مودم/DHCP می‌گیرد.", "reboot": False},
-    {"id": "arp", "title": "پاک‌کردن جدول ARP", "cmd": "arp -d *",
-     "desc": "نگاشت‌های IP↔MAC کهنه را حذف می‌کند.", "reboot": False},
-    {"id": "netbios", "title": "بازنشانی کش NetBIOS", "cmd": "nbtstat -R",
-     "desc": "کش نام‌های شبکه‌ی محلی را نو می‌کند.", "reboot": False},
-    {"id": "winsock", "title": "بازنشانی Winsock", "cmd": "netsh winsock reset",
-     "desc": "لایه‌ی سوکت ویندوز را به حالت اولیه برمی‌گرداند — رفع خرابی‌های "
-             "ناشی از VPN و آنتی‌ویروس‌های حذف‌شده.", "reboot": True},
-    {"id": "ipreset", "title": "بازنشانی پشته‌ی TCP/IP", "cmd": "netsh int ip reset",
-     "desc": "کل پیکربندی IP را به پیش‌فرض برمی‌گرداند.", "reboot": True},
-    {"id": "ipv6reset", "title": "بازنشانی پشته‌ی IPv6", "cmd": "netsh int ipv6 reset",
-     "desc": "معادل بالا برای IPv6.", "reboot": True},
-    {"id": "firewallreset", "title": "بازنشانی فایروال", "cmd": "netsh advfirewall reset",
-     "desc": "قوانین دستی فایروال پاک و پیش‌فرض‌ها برمی‌گردند.", "reboot": False},
+    {"id": "flushdns", "title": tr('پاک‌کردن کش DNS'), "cmd": "ipconfig /flushdns",
+     "desc": tr('رکوردهای قدیمی/خرابِ کش‌شده را دور می‌ریزد.'), "reboot": False},
+    {"id": "registerdns", "title": tr('ثبت مجدد DNS'), "cmd": "ipconfig /registerdns",
+     "desc": tr('نام دستگاه را دوباره در DNS ثبت می‌کند.'), "reboot": False},
+    {"id": "release", "title": tr('آزادکردن IP فعلی'), "cmd": "ipconfig /release",
+     "desc": tr('IP گرفته‌شده از DHCP را پس می‌دهد.'), "reboot": False},
+    {"id": "renew", "title": tr('گرفتن IP تازه'), "cmd": "ipconfig /renew",
+     "desc": tr('IP تازه از مودم/DHCP می‌گیرد.'), "reboot": False},
+    {"id": "arp", "title": tr('پاک‌کردن جدول ARP'), "cmd": "arp -d *",
+     "desc": tr('نگاشت‌های IP↔MAC کهنه را حذف می‌کند.'), "reboot": False},
+    {"id": "netbios", "title": tr('بازنشانی کش NetBIOS'), "cmd": "nbtstat -R",
+     "desc": tr('کش نام‌های شبکه‌ی محلی را نو می‌کند.'), "reboot": False},
+    {"id": "winsock", "title": tr('بازنشانی Winsock'), "cmd": "netsh winsock reset",
+     "desc": tr('لایه‌ی سوکت ویندوز را به حالت اولیه برمی‌گرداند — رفع خرابی‌های ناشی از VPN و آنتی‌ویروس‌های حذف‌شده.'), "reboot": True},
+    {"id": "ipreset", "title": tr('بازنشانی پشته‌ی TCP/IP'), "cmd": "netsh int ip reset",
+     "desc": tr('کل پیکربندی IP را به پیش‌فرض برمی‌گرداند.'), "reboot": True},
+    {"id": "ipv6reset", "title": tr('بازنشانی پشته‌ی IPv6'), "cmd": "netsh int ipv6 reset",
+     "desc": tr('معادل بالا برای IPv6.'), "reboot": True},
+    {"id": "firewallreset", "title": tr('بازنشانی فایروال'), "cmd": "netsh advfirewall reset",
+     "desc": tr('قوانین دستی فایروال پاک و پیش‌فرض‌ها برمی‌گردند.'), "reboot": False},
 ]
 
 

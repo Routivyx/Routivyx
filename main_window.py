@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """کلاس MainWindow: سایدبار+صفحات را با هم ترکیب و مدیریت می‌کند."""
 
+from i18n import tr, ui_direction
+
 import os
 
 from PyQt6.QtWidgets import (
@@ -105,7 +107,7 @@ class MainWindow(QMainWindow):
         body_lay = QHBoxLayout(body)
         body_lay.setContentsMargins(0, 0, 0, 0)
         body_lay.setSpacing(0)
-        body.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        body.setLayoutDirection(ui_direction())
 
         self.sidebar = Sidebar()
         body_lay.addWidget(self.sidebar)
@@ -260,16 +262,16 @@ class MainWindow(QMainWindow):
         self._tray.setToolTip("Routivyx — Network Studio")
 
         menu = QMenu()
-        show_action = QAction("نمایش برنامه", self)
+        show_action = QAction(tr('نمایش برنامه'), self)
         show_action.triggered.connect(self._restore_from_tray)
         menu.addAction(show_action)
 
-        disconnect_action = QAction("قطع اتصال DNS", self)
+        disconnect_action = QAction(tr('قطع اتصال DNS'), self)
         disconnect_action.triggered.connect(self._tray_disconnect)
         menu.addAction(disconnect_action)
 
         menu.addSeparator()
-        quit_action = QAction("خروج کامل", self)
+        quit_action = QAction(tr('خروج کامل'), self)
         quit_action.triggered.connect(self._quit_app)
         menu.addAction(quit_action)
 
@@ -298,7 +300,7 @@ class MainWindow(QMainWindow):
             DNS_SERVICE.disconnect()
             GLOBAL_SIGNALS.connection_state_changed.emit(None)
         elif self._tray:
-            backend.notify("Routivyx","بازگشت به DHCP ناموفق بود.")
+            backend.notify("Routivyx",tr('بازگشت به DHCP ناموفق بود.'))
 
     def _quit_app(self):
         backend.clear_hotkeys()
@@ -312,7 +314,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             self.hide()
             if settings.get("notifications", True):
-                self._tray.showMessage("Routivyx", "برنامه در پس‌زمینه (Tray) در حال اجراست.",
+                self._tray.showMessage("Routivyx", tr('برنامه در پس‌زمینه (Tray) در حال اجراست.'),
                                         self._tray.icon(), 2500)
         else:
             self._quit_app()
@@ -385,7 +387,7 @@ class MainWindow(QMainWindow):
                 DNS_SERVICE.set_connected(d["name"])
                 GLOBAL_SIGNALS.dns_connected.emit(d)
                 if self._tray:
-                    self._tray.showMessage("Routivyx", f"DNS «{d['name']}» با شورتکات وصل شد.",
+                    self._tray.showMessage("Routivyx", tr('DNS «{}» با شورتکات وصل شد.').format(d['name']),
                                             self._tray.icon(), 2000)
         self._hotkey_apply_worker.finished_apply.connect(_done)
         self._hotkey_apply_worker.start()

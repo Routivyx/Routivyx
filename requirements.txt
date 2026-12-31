@@ -1,4 +1,4 @@
-# Routivyx v3.0.0 — Smart DNS & Network Studio — وابستگی‌های پایتون
+# Routivyx v3.1.0 — Smart DNS & Network Studio — وابستگی‌های پایتون
 # نصب: pip install -r requirements.txt
 
 PyQt6>=6.6.0

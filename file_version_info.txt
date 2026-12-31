@@ -1,8 +1,8 @@
 # UTF-8
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(3, 0, 0, 0),
-    prodvers=(3, 0, 0, 0),
+    filevers=(3, 1, 0, 0),
+    prodvers=(3, 1, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -17,11 +17,11 @@ VSVersionInfo(
         [
           StringStruct(u'CompanyName', u'Routivyx'),
           StringStruct(u'FileDescription', u'Routivyx — Smart DNS & Network Studio'),
-          StringStruct(u'FileVersion', u'3.0.0.0'),
+          StringStruct(u'FileVersion', u'3.1.0.0'),
           StringStruct(u'InternalName', u'Routivyx'),
           StringStruct(u'OriginalFilename', u'Routivyx.exe'),
           StringStruct(u'ProductName', u'Routivyx'),
-          StringStruct(u'ProductVersion', u'3.0.0.0'),
+          StringStruct(u'ProductVersion', u'3.1.0.0'),
         ]
       )
     ]),

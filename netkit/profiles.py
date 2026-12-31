@@ -7,6 +7,8 @@
 تایپ دستی، پروفایل مربوطه را انتخاب می‌کند.
 """
 
+from i18n import tr
+
 import time
 
 from . import adapters
@@ -46,7 +48,7 @@ def save_profile(profile):
     """پروفایل را ذخیره یا (اگر هم‌نام بود) جایگزین می‌کند."""
     name = (profile.get("name") or "").strip()
     if not name:
-        return False, "نام پروفایل خالی است."
+        return False, tr('نام پروفایل خالی است.')
     if profile.get("mode") == "static":
         ok, msg = adapters.validate_static_config(
             profile.get("ip", ""), profile.get("mask", ""), profile.get("gateway", ""))
@@ -57,7 +59,7 @@ def save_profile(profile):
     profile.setdefault("created", time.time())
     profiles.append(profile)
     profiles.sort(key=lambda p: p.get("name", "").lower())
-    return (True, "پروفایل ذخیره شد.") if save_json(PROFILES_FILE, profiles) else (False, "ذخیره‌سازی ناموفق بود.")
+    return (True, tr('پروفایل ذخیره شد.')) if save_json(PROFILES_FILE, profiles) else (False, tr('ذخیره‌سازی ناموفق بود.'))
 
 
 def delete_profile(name):
@@ -74,17 +76,17 @@ def apply_profile(profile, adapter_name=None, progress=None):
     """
     target = adapter_name or profile.get("adapter")
     if not target:
-        return False, "کارت شبکه‌ی مقصد مشخص نیست."
+        return False, tr('کارت شبکه‌ی مقصد مشخص نیست.')
 
     steps = []
     if profile.get("mode") == "dhcp":
         if progress:
-            progress("تنظیم روی DHCP…")
+            progress(tr('تنظیم روی DHCP…'))
         ok, msg = adapters.set_dhcp(target, also_dns=not profile.get("dns"))
         steps.append(("IP", ok, msg))
     else:
         if progress:
-            progress("اعمال IP ثابت…")
+            progress(tr('اعمال IP ثابت…'))
         ok, msg = adapters.set_static_ip(
             target, profile.get("ip", ""), profile.get("mask", ""), profile.get("gateway", ""))
         steps.append(("IP", ok, msg))
@@ -94,31 +96,31 @@ def apply_profile(profile, adapter_name=None, progress=None):
     dns_list = profile.get("dns") or []
     if dns_list:
         if progress:
-            progress("اعمال سرورهای DNS…")
+            progress(tr('اعمال سرورهای DNS…'))
         ok, msg = adapters.set_dns_servers(target, dns_list)
         steps.append(("DNS", ok, msg))
 
     mtu = profile.get("mtu") or 0
     if mtu:
         if progress:
-            progress("اعمال MTU…")
+            progress(tr('اعمال MTU…'))
         ok, msg = adapters.set_mtu(target, mtu)
         steps.append(("MTU", ok, msg))
 
     failed = [name for name, ok, _ in steps if not ok]
     if failed:
-        return False, "این بخش‌ها اعمال نشدند: " + "، ".join(failed)
-    return True, f"پروفایل «{profile.get('name')}» روی «{target}» اعمال شد."
+        return False, tr('این بخش‌ها اعمال نشدند: ') + tr('، ').join(failed)
+    return True, tr('پروفایل «{}» روی «{}» اعمال شد.').format(profile.get('name'), target)
 
 
 def builtin_templates():
     """قالب‌های آماده که کاربر می‌تواند به‌عنوان نقطه‌ی شروع بردارد."""
     return [
-        {"name": "خانه (خودکار)", "mode": "dhcp", "dns": [], "mtu": 0,
-         "hint": "همه‌چیز از مودم گرفته می‌شود — حالت پیش‌فرض اکثر شبکه‌های خانگی."},
-        {"name": "گیمینگ (Cloudflare)", "mode": "dhcp", "dns": ["1.1.1.1", "1.0.0.1"], "mtu": 1500,
-         "hint": "IP خودکار ولی DNS سریع و MTU کامل — کمترین تاخیر برای بازی."},
-        {"name": "شبکه‌ی شرکت (IP ثابت)", "mode": "static", "ip": "192.168.1.50",
+        {"name": tr('خانه (خودکار)'), "mode": "dhcp", "dns": [], "mtu": 0,
+         "hint": tr('همه‌چیز از مودم گرفته می‌شود — حالت پیش‌فرض اکثر شبکه‌های خانگی.')},
+        {"name": tr('گیمینگ (Cloudflare)'), "mode": "dhcp", "dns": ["1.1.1.1", "1.0.0.1"], "mtu": 1500,
+         "hint": tr('IP خودکار ولی DNS سریع و MTU کامل — کمترین تاخیر برای بازی.')},
+        {"name": tr('شبکه‌ی شرکت (IP ثابت)'), "mode": "static", "ip": "192.168.1.50",
          "mask": "255.255.255.0", "gateway": "192.168.1.1", "dns": ["192.168.1.1"], "mtu": 0,
-         "hint": "نمونه‌ی IP ثابت — مقادیر را با شبکه‌ی خودتان جایگزین کنید."},
+         "hint": tr('نمونه‌ی IP ثابت — مقادیر را با شبکه‌ی خودتان جایگزین کنید.')},
     ]

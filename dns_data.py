@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """داده‌های ثابت/نیمه‌ثابت DNS و بازی‌ها (کاتالوگ فعلی، مناطق بازی‌ها، تاریخچه‌ی سوییچ DNS)."""
 
+from i18n import tr
+
 import time as _time
 
 import dns_backend as backend
@@ -13,22 +15,22 @@ _SETTINGS = backend.load_settings()
 DNS_DATA = backend.catalog_as_list(_SETTINGS.get("favorites", backend.DEFAULT_FAVORITES))
 
 RIOT_REGIONS = [
-    ("آمریکای شمالی", "Los Angeles", "US", "na1.api.riotgames.com"),
-    ("اروپای غربی", "Amsterdam", "NL", "euw1.api.riotgames.com"),
-    ("اروپای شمالی و شرقی", "Frankfurt", "DE", "eun1.api.riotgames.com"),
-    ("کره جنوبی", "Seoul", "KR", "kr.api.riotgames.com"),
-    ("برزیل", "São Paulo", "BR", "br1.api.riotgames.com"),
-    ("اقیانوسیه", "Sydney", "AU", "oc1.api.riotgames.com"),
+    (tr('آمریکای شمالی'), "Los Angeles", "US", "na1.api.riotgames.com"),
+    (tr('اروپای غربی'), "Amsterdam", "NL", "euw1.api.riotgames.com"),
+    (tr('اروپای شمالی و شرقی'), "Frankfurt", "DE", "eun1.api.riotgames.com"),
+    (tr('کره جنوبی'), "Seoul", "KR", "kr.api.riotgames.com"),
+    (tr('برزیل'), "São Paulo", "BR", "br1.api.riotgames.com"),
+    (tr('اقیانوسیه'), "Sydney", "AU", "oc1.api.riotgames.com"),
 ]
 
 COMMON_REGIONS = [
-    ("آمریکای شمالی", "Washington", "US", "75.75.75.75"),      # Comcast (US)
-    ("اروپای غربی", "Frankfurt", "DE", "84.200.69.80"),        # DNS.WATCH (DE)
-    ("اروپای شمالی", "Stockholm", "SE", "194.9.94.94"),        # Bahnhof (SE)
-    ("خاورمیانه (امارات)", "Dubai", "AE", "185.25.183.179"),      # تأیید شده توسط کاربر (پینگ واقعی پایین)
-    ("خاورمیانه (ترکیه)", "Istanbul", "TR", "195.175.39.39"),  # TTNET (TR)
-    ("آسیای شرقی", "Seoul", "KR", "168.126.63.1"),             # KT (KR)
-    ("اقیانوسیه", "Sydney", "AU", "139.130.4.4"),              # Telstra (AU)
+    (tr('آمریکای شمالی'), "Washington", "US", "75.75.75.75"),      # Comcast (US)
+    (tr('اروپای غربی'), "Frankfurt", "DE", "84.200.69.80"),        # DNS.WATCH (DE)
+    (tr('اروپای شمالی'), "Stockholm", "SE", "194.9.94.94"),        # Bahnhof (SE)
+    (tr('خاورمیانه (امارات)'), "Dubai", "AE", "185.25.183.179"),      # تأیید شده توسط کاربر (پینگ واقعی پایین)
+    (tr('خاورمیانه (ترکیه)'), "Istanbul", "TR", "195.175.39.39"),  # TTNET (TR)
+    (tr('آسیای شرقی'), "Seoul", "KR", "168.126.63.1"),             # KT (KR)
+    (tr('اقیانوسیه'), "Sydney", "AU", "139.130.4.4"),              # Telstra (AU)
 ]
 
 GAME_REGIONS = {

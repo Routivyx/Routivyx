@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """ویجت‌های سفارشی پایه (رسم‌شده با QPainter): آیکون، سوییچ، گیج پینگ، لوگو، بج‌ها و چیدمان‌های ریسپانسیو/فلو."""
 
+from i18n import tr
+
 import math
 
 from PyQt6.QtWidgets import (
@@ -129,9 +131,9 @@ class FlowLayout(QLayout):
         for row in rows:
             row_w = sum(it.sizeHint().width() for it in row) + self._hspacing * (len(row) - 1)
             row_h = max(it.sizeHint().height() for it in row)
-            effective.left() + max(0, (effective.width() - row_w) // 2)
             x = effective.right() - max(0, (effective.width() - row_w) // 2)
-            for item in row:
+            rtl = self.parentWidget() is None or self.parentWidget().isRightToLeft()
+            for item in (row if rtl else reversed(row)):
                 iw = item.sizeHint().width()
                 ih = item.sizeHint().height()
                 x -= iw
@@ -619,10 +621,10 @@ class PingGauge(QWidget):
     def quality(self):
         v = self._display_value
         if v <= 30:
-            return "عالی", COLORS["primary_lime"]
+            return tr('عالی'), COLORS["primary_lime"]
         elif v <= 70:
-            return "متوسط", COLORS["warning"]
-        return "ضعیف", COLORS["danger"]
+            return tr('متوسط'), COLORS["warning"]
+        return tr('ضعیف'), COLORS["danger"]
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -680,7 +682,7 @@ class PingGauge(QWidget):
 
         p.setPen(QColor(q_color if has_val else COLORS["muted_text"]))
         p.setFont(pick_font(max(8, int(s * 0.082)), QFont.Weight.Bold))
-        p.drawText(QRectF(0, s * 0.65, s, s * 0.14), Qt.AlignmentFlag.AlignCenter, q_text if has_val else "آماده")
+        p.drawText(QRectF(0, s * 0.65, s, s * 0.14), Qt.AlignmentFlag.AlignCenter, q_text if has_val else tr('آماده'))
 
         p.setPen(QColor(COLORS["muted_text"]))
         p.setFont(pick_font(max(7, int(s * 0.058))))

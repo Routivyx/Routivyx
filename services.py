@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """لایه‌ی سرویس: DNSService (وضعیت اتصال) و AutoEngine (موتور انتخاب خودکار DNS)."""
 
+from i18n import tr
+
 from PyQt6.QtCore import (
     QObject, QTimer, pyqtSignal
 )
@@ -61,14 +63,14 @@ GLOBAL_SIGNALS.dns_connected.connect(_track_active)
 GLOBAL_SIGNALS.connection_state_changed.connect(_track_active)
 
 AUTO_CATEGORIES = {
-    "all":     {"label": "همه", "icon": "sparkle", "keys": None},
-    "gaming":  {"label": "گیمینگ", "icon": "gamepad",
+    "all":     {"label": tr('همه'), "icon": "sparkle", "keys": None},
+    "gaming":  {"label": tr('گیمینگ'), "icon": "gamepad",
                 "keys": ["xbox", "elecba", "shecba", "beguzar"]},
-    "download": {"label": "دانلود", "icon": "trend_up",
+    "download": {"label": tr('دانلود'), "icon": "trend_up",
                  "keys": ["verisign", "ultradns2", "ntt", "cloudflare", "google"]},
-    "browsing": {"label": "وب‌گردی", "icon": "globe",
+    "browsing": {"label": tr('وب‌گردی'), "icon": "globe",
                  "keys": ["cloudflare", "google", "quad9", "yandex", "open"]},
-    "dev":     {"label": "برنامه‌نویسی", "icon": "layers",
+    "dev":     {"label": tr('برنامه‌نویسی'), "icon": "layers",
                 "keys": ["google", "cloudflare", "quad9", "controld"]},
 }
 
@@ -104,7 +106,7 @@ class AutoEngine(QObject):
         self.generation = 0
         GLOBAL_SIGNALS.adapter_changed.connect(self._invalidate)
         self.rows = []
-        self.last_status = "برای مقایسه بدون تغییر DNS، فقط سنجش را بزنید."
+        self.last_status = tr('برای مقایسه بدون تغییر DNS، فقط سنجش را بزنید.')
         self.status_changed.connect(self._remember)
 
     def _remember(self, text):
@@ -116,7 +118,7 @@ class AutoEngine(QObject):
             self._analysis_worker.requestInterruption()
         self.rows = []
         self.ranking.emit([])
-        self.status_changed.emit("انتخاب تغییر کرد. سنجش تازه لازم است.")
+        self.status_changed.emit(tr('انتخاب تغییر کرد. سنجش تازه لازم است.'))
         self.candidate = None
         self.best_name, self.best_ping = "—", None
         self.result_changed.emit("—", None, None)
@@ -128,7 +130,7 @@ class AutoEngine(QObject):
         if enabled == self.enabled:
             return
         if backend.save_settings(auto_mode=enabled) is None:
-            self.status_changed.emit("ذخیرهٔ تنظیمات ممکن نیست. فایل settings.json را بررسی کنید.")
+            self.status_changed.emit(tr('ذخیرهٔ تنظیمات ممکن نیست. فایل settings.json را بررسی کنید.'))
             if enabled:
                 self.enabled_changed.emit(False)
                 return
@@ -139,7 +141,7 @@ class AutoEngine(QObject):
             self._start()
         else:
             self.timer.stop()
-            self.status_changed.emit("انتخاب خودکار DNS غیرفعال است")
+            self.status_changed.emit(tr('انتخاب خودکار DNS غیرفعال است'))
 
     def set_category(self, category):
         if category not in AUTO_CATEGORIES or category == self.category:
@@ -164,9 +166,9 @@ class AutoEngine(QObject):
         requested = AUTO_CATEGORIES[self.category]["keys"] or backend.DNS_CATALOG
         keys = [k for k in requested if k in backend.DNS_CATALOG]
         if not keys:
-            self.status_changed.emit("در این دسته سروری پیدا نشد")
+            self.status_changed.emit(tr('در این دسته سروری پیدا نشد'))
             return
-        self.status_changed.emit("در حال سنجش مستقیم سرورها…")
+        self.status_changed.emit(tr('در حال سنجش مستقیم سرورها…'))
         worker = ResolverAnalysisWorker(keys, self.category, self.generation, preview)
         self._analysis_worker = worker
         worker.progress.connect(self._progress)
@@ -189,20 +191,20 @@ class AutoEngine(QObject):
         self.result_changed.emit(self.best_name, self.best_ping, None)
         if not best:
             self.candidate = None
-            self.status_changed.emit("هیچ سروری سه پاسخ معتبر نداد. DNS تغییر نکرد.")
+            self.status_changed.emit(tr('هیچ سروری سه پاسخ معتبر نداد. DNS تغییر نکرد.'))
             return
         name = best["name"]
         if worker.preview:
-            self.status_changed.emit(f"بهترین گزینهٔ دسته • {name}   |   سنجش بدون تغییر DNS")
+            self.status_changed.emit(tr('بهترین گزینهٔ دسته • {}   |   سنجش بدون تغییر DNS').format(name))
             return
         if not self.enabled or not switch or not target:
             self.candidate = None
-            self.status_changed.emit("DNS فعلی حفظ شد. برتری کافی یا مبنای معتبر برای تغییر نداریم.")
+            self.status_changed.emit(tr('DNS فعلی حفظ شد. برتری کافی یا مبنای معتبر برای تغییر نداریم.'))
             return
         identity = (target, current, best["key"])
         previous, self.candidate = self.candidate, identity
         if previous != identity:
-            self.status_changed.emit(f"{name} • یک برد از دو سنجش لازم")
+            self.status_changed.emit(tr('{} • یک برد از دو سنجش لازم').format(name))
             return
         self.candidate = None
         self.switch_attempted.emit(name)
@@ -212,15 +214,15 @@ class AutoEngine(QObject):
         self._apply_worker.start()
 
     def _on_switched(self, ok, err, dns):
-        self.status_changed.emit(f"اتصال به {dns['name']} انجام شد" if ok else (err or "تغییر DNS ناموفق بود"))
+        self.status_changed.emit(tr('اتصال به {} انجام شد').format(dns['name']) if ok else (err or tr('تغییر DNS ناموفق بود')))
         if ok:
             DNS_SERVICE.set_connected(dns["name"])
             GLOBAL_SIGNALS.dns_connected.emit(dns)
-            reason = "دو برد متوالی در سنجش DNS"
+            reason = tr('دو برد متوالی در سنجش DNS')
             record_auto_switch(dns["name"], reason, COLORS["primary_lime"])
-            self.switch_done.emit(True, dns["name"], f"به‌صورت خودکار به {dns['name']} وصل شد")
+            self.switch_done.emit(True, dns["name"], tr('به‌صورت خودکار به {} وصل شد').format(dns['name']))
         else:
-            self.switch_done.emit(False, dns.get("name", ""), "سوییچ خودکار ناموفق بود؛ دسترسی ادمین را بررسی کنید")
+            self.switch_done.emit(False, dns.get("name", ""), tr('سوییچ خودکار ناموفق بود؛ دسترسی ادمین را بررسی کنید'))
 
 AUTO_ENGINE = AutoEngine()
 

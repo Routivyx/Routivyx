@@ -20,6 +20,15 @@ class NetworkTests(unittest.TestCase):
         self.enterContext(patch.object(db,"log_and_report_error"))
         self.run_cmd=self.enterContext(patch.object(db,"run_cmd",return_value=(0,"")))
 
+    def test_custom_dns_name_survives_translation(self):
+        from i18n import tr
+        self.assertTrue(db.save_custom_dns([dict(name="تنظیمات", primary="192.0.2.1",
+                                                category="Custom", location="User defined")]))
+        entry = db.load_custom_dns()[0]
+        self.assertEqual(entry["name"], "تنظیمات")
+        self.assertEqual(entry["category"], tr("سفارشی"))
+        self.assertEqual(entry["location"], tr("تعریف‌شده توسط کاربر"))
+
     def test_dns_invalid(self):
         self.assertFalse(db.set_dns("2001:db8::1",adapter="Mock")[0])
         self.assertFalse(db.set_dns("1.1.1.1","300.0.0.1","Mock")[0])

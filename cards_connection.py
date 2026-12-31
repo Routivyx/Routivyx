@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """کارت‌های داشبورد: اتصال فعلی (CurrentConnectionCard) و سلامت شبکه (NetworkHealthCard)."""
 
+from i18n import tr, leading_edge
+
 import time as _time
 
 from PyQt6.QtWidgets import (
@@ -20,7 +22,7 @@ from PyQt6.QtGui import (
 import dns_backend as backend
 
 import ui_utils
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import animate_number_text, ltr_label, pick_font, qc, rlabel
 from widgets_basic import AvatarBadge, CountryBadge, FlagIcon, Icon, PingGauge, SparklineWidget
 from signals import GLOBAL_SIGNALS
@@ -153,7 +155,7 @@ class DNSChip(QPushButton):
         if not self._value or self._value == "—":
             return
         QApplication.clipboard().setText(self._value)
-        self._tag.setText("کپی شد ✓")
+        self._tag.setText(tr('کپی شد ✓'))
         self._tag.setStyleSheet(
             f"color: {COLORS['success']}; font-size: 9.5px; font-weight: 700; background: transparent; border: none;")
         self._icon.name = "shield"
@@ -197,7 +199,7 @@ class StatBlock(QVBoxLayout):
 
         text_col = QVBoxLayout()
         text_col.setSpacing(0)
-        cap = QLabel(tr(caption))
+        cap = QLabel(caption)
         cap.setStyleSheet(f"color: {COLORS['muted_text']}; font-size: 10.5px; font-weight: 500; background: transparent;")
         self.value_lbl = ltr_label("—", 12, COLORS["primary_text"], QFont.Weight.Bold)
         self.value_lbl.setStyleSheet(f"color: {COLORS['primary_text']}; font-size: 12.5px; font-weight: 700; background: transparent;")
@@ -355,9 +357,9 @@ class CurrentConnectionCard(QFrame):
         actions = QHBoxLayout()
         actions.setSpacing(8)
         self.refresh_icon_btn = IconButton("refresh", 36, COLORS["secondary_text"], hover_bg=COLORS["hover_subtle"])
-        self.refresh_icon_btn.setToolTip("تست مجدد پینگ")
+        self.refresh_icon_btn.setToolTip(tr('تست مجدد پینگ'))
         self.action_btn = PillButton(
-            "قطع اتصال", qc(COLORS["danger"], 28).name(QColor.NameFormat.HexArgb),
+            tr('قطع اتصال'), qc(COLORS["danger"], 28).name(QColor.NameFormat.HexArgb),
             qc(COLORS["danger"], 95).name(QColor.NameFormat.HexArgb),
             COLORS["danger"], qc(COLORS["danger"], 46).name(QColor.NameFormat.HexArgb),
             w=108, h=36, icon="power")
@@ -439,13 +441,13 @@ class CurrentConnectionCard(QFrame):
         stats_row = QHBoxLayout()
         stats_row.setContentsMargins(4, 2, 4, 0)
         stats_row.setSpacing(0)
-        self.stat_duration = StatBlock("clock", "مدت اتصال", COLORS["cyan"])
-        self.stat_traffic = StatBlock("chart", "حجم ترافیک", COLORS["primary_lime"])
+        self.stat_duration = StatBlock("clock", tr('مدت اتصال'), COLORS["cyan"])
+        self.stat_traffic = StatBlock("chart", tr('حجم ترافیک'), COLORS["primary_lime"])
         self.stat_traffic.value_lbl.setFont(pick_font(10, QFont.Weight.Bold))
         self.stat_traffic.value_lbl.setStyleSheet(
             f"color: {COLORS['primary_text']}; font-family: 'Segoe UI', 'Tahoma', Consolas; "
             f"font-size: 11.5px; font-weight: 700; background: transparent;")
-        self.stat_stability = StatBlock("shield", "پایداری", COLORS["success"])
+        self.stat_stability = StatBlock("shield", tr('پایداری'), COLORS["success"])
         stat_blocks = (self.stat_duration, self.stat_traffic, self.stat_stability)
         for i, blk in enumerate(stat_blocks):
             stats_row.addLayout(blk, 1)
@@ -572,12 +574,12 @@ class CurrentConnectionCard(QFrame):
         self.dns1_chip.set_value("—")
         self.dns2_chip.set_value("—")
         self._sync_status_ui(False)
-        self.action_btn._label.setText("انتخاب DNS")
-        self._status_text.setText("سیستم")
+        self.action_btn._label.setText(tr('انتخاب DNS'))
+        self._status_text.setText(tr('سیستم'))
 
         self.gauge.set_value(0)
         self.sparkline.set_data([0.0] * len(self.sparkline.data))
-        self.stat_last.setText("آماده سنجش")
+        self.stat_last.setText(tr('آماده سنجش'))
         self.stat_stability.set_text("—")
         self._current_key = None
         self.stat_duration.set_text("—")
@@ -649,7 +651,7 @@ class CurrentConnectionCard(QFrame):
         DNS_SERVICE.state = "checking"
         DNS_SERVICE.connected_name = None
         GLOBAL_SIGNALS.connection_state_changed.emit(None)
-        self.name_lbl.setText("در حال بررسی DNS…")
+        self.name_lbl.setText(tr('در حال بررسی DNS…'))
         CONNECTION_MONITOR.check()
 
     # --------------------------------------------------------------- timers
@@ -696,8 +698,8 @@ class CurrentConnectionCard(QFrame):
             now = _time.time()
             if now - getattr(self, "_last_quality_warn", 0) > 120:  # حداکثر هر ۲ دقیقه یک بار
                 self._last_quality_warn = now
-                backend.notify("افت کیفیت DNS",
-                                f"پینگ {self.dns.get('name', 'DNS فعلی')} بالا رفته یا بی‌پاسخ است.")
+                backend.notify(tr('افت کیفیت DNS'),
+                                tr('پینگ {} بالا رفته یا بی‌پاسخ است.').format(self.dns.get('name', tr('DNS فعلی'))))
 
     def refresh_ping(self):
         self.refresh_icon_btn.setEnabled(False)
@@ -739,7 +741,7 @@ class CurrentConnectionCard(QFrame):
             DNS_SERVICE.disconnect()
             GLOBAL_SIGNALS.connection_state_changed.emit(None)
         else:
-            QMessageBox.warning(self, "خطا", "قطع اتصال DNS ناموفق بود.")
+            QMessageBox.warning(self, tr('خطا'), tr('قطع اتصال DNS ناموفق بود.'))
 
     def _on_reconnected(self, ok, err, dns):
         self.action_btn.setEnabled(True)
@@ -750,8 +752,8 @@ class CurrentConnectionCard(QFrame):
             GLOBAL_SIGNALS.dns_connected.emit(dns)
             self._io_baseline = backend.get_adapter_io_counters()
         else:
-            QMessageBox.warning(self, "خطا در اتصال DNS",
-                                 err or "اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.")
+            QMessageBox.warning(self, tr('خطا در اتصال DNS'),
+                                 err or tr('اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.'))
 
     def load_dns(self, dns):
         """از بیرون (مثلاً با کلیک روی یک DNS منتخب) صدا زده می‌شود؛ فقط هویت
@@ -783,10 +785,10 @@ class NetworkHealthCard(QFrame):
     # استفاده شده (نه یک IP خام حدسی) چون این دامنه‌ها همیشه توسط CDN/زیرساخت
     # واقعی آن کشور پاسخ‌گو هستند و به‌مراتب پایدارتر از یک IP ثابت‌اند.
     DESTS = [
-        {"country": "ایران", "city": "Tehran", "code": "IR", "color": COLORS["success"], "host": "178.22.122.100"},
-        {"country": "ترکیه", "city": "Ankara", "code": "TR", "color": COLORS["warning"], "host": "turktelekom.com.tr"},
-        {"country": "آلمان", "city": "Frankfurt", "code": "DE", "color": COLORS["danger"], "host": "84.200.69.80"},
-        {"country": "آمریکا", "city": "Washington", "code": "US", "color": COLORS["cyan"], "host": "usa.gov"},
+        {"country": tr('ایران'), "city": "Tehran", "code": "IR", "color": COLORS["success"], "host": "178.22.122.100"},
+        {"country": tr('ترکیه'), "city": "Ankara", "code": "TR", "color": COLORS["warning"], "host": "turktelekom.com.tr"},
+        {"country": tr('آلمان'), "city": "Frankfurt", "code": "DE", "color": COLORS["danger"], "host": "84.200.69.80"},
+        {"country": tr('آمریکا'), "city": "Washington", "code": "US", "color": COLORS["cyan"], "host": "usa.gov"},
     ]
 
     def __init__(self, parent=None):
@@ -827,7 +829,7 @@ class NetworkHealthCard(QFrame):
             col.setSpacing(1)
             c = rlabel(d["country"], 12, COLORS["primary_text"], QFont.Weight.Bold)
             city = ltr_label(d["city"], 9.5, COLORS["muted_text"])
-            city.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            city.setAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
             col.addWidget(c)
             col.addWidget(city)
             col_w = QWidget()
@@ -886,12 +888,12 @@ class NetworkHealthCard(QFrame):
         for (d, spark, pv, qv), val in zip(self._rows, results):
             if val is None:
                 pv.setText("— ms")
-                qv.setText("بی‌پاسخ")
+                qv.setText(tr('بی‌پاسخ'))
                 qv.setStyleSheet(f"color: {COLORS['danger']}; font-size: 10px;")
                 continue
-            q = "عالی" if val < 40 else ("متوسط" if val < 90 else "ضعیف")
-            color = COLORS["success"] if q == "عالی" else (COLORS["warning"] if q == "متوسط" else COLORS["danger"])
-            qv.setText(tr(q))
+            q = tr('عالی') if val < 40 else (tr('متوسط') if val < 90 else tr('ضعیف'))
+            color = COLORS["success"] if q == tr('عالی') else (COLORS["warning"] if q == tr('متوسط') else COLORS["danger"])
+            qv.setText(q)
             qv.setStyleSheet(f"""
                 color: {color}; font-size: 10px; font-weight: 700;
                 background-color: {qc(color, 26).name(QColor.NameFormat.HexArgb)};

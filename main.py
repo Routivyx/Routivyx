@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Routivyx — entry point (QApplication setup, fonts, icon, admin check, main window)."""
 
+
 import os
 import sys
 
@@ -12,40 +13,47 @@ if _check:
     os.environ["APPDATA"] = _sandbox.name
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
-import dns_backend as _backend_early
-
-# مقیاس رابط باید *قبل* از ساخته‌شدن QApplication تنظیم شود؛ Qt این متغیر را
-# فقط یک‌بار هنگام راه‌اندازی می‌خواند. این تنها راهِ واقعیِ «زوم اوت» است:
-# هم فونت‌ها هم اندازه‌های ثابتِ پیکسلی با هم کوچک می‌شوند، نه فقط متن.
-try:
-    _scale = float(_backend_early.load_settings().get("ui_scale", 1.0) or 1.0)
-    if 0.5 <= _scale <= 2.0 and abs(_scale - 1.0) > 0.001:
-        os.environ["QT_SCALE_FACTOR"] = f"{_scale:.2f}"
-except Exception:
-    pass
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
-
-from PyQt6.QtCore import (
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QFont, QIcon
-)
-
-import dns_backend as backend
-
-import ui_utils
-from ui_utils import load_app_fonts
-from app_state import _APP_REF, build_global_stylesheet
-from shell import AdminRequestDialog
-from main_window import MainWindow
+from pathlib import Path
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtGui import QFont, QIcon
 
 
 def main():
+    settings = Path(os.environ.get("APPDATA") or Path.home()) / "Routivyx" / "settings.json"
+    language = None
+    app = None
+    if not _check and not settings.exists() and not any(
+        option in sys.argv for option in ("--lang=en", "--lang=fa")
+    ):
+        from welcome import LanguagePicker
+        app = QApplication(sys.argv)
+        icon = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets" / "icon_256.png"
+        picker = LanguagePicker(str(icon))
+        if not picker.exec():
+            return
+        language = picker.language
+        sys.argv.append("--lang=" + language)
+
+    # Resolve language before importing the catalog or creating service singletons.
+    from i18n import ui_direction
+    import dns_backend as backend
+    if language:
+        backend.save_settings(language=language)
+    if app is None:
+        try:
+            scale = float(backend.load_settings().get("ui_scale", 1.0) or 1.0)
+            if 0.5 <= scale <= 2.0 and abs(scale - 1.0) > 0.001:
+                os.environ["QT_SCALE_FACTOR"] = f"{scale:.2f}"
+        except (TypeError, ValueError):
+            pass
+        app = QApplication(sys.argv)
+
+    import ui_utils
+    from ui_utils import load_app_fonts
+    from app_state import _APP_REF, build_global_stylesheet
+    from shell import AdminRequestDialog
+    from main_window import MainWindow
+
     # ۰) هر استثنای مدیریت‌نشده در کل برنامه از همین لحظه در error.log ثبت می‌شود
     backend.install_global_exception_logging()
 
@@ -61,11 +69,10 @@ def main():
     if backend.IS_WINDOWS:
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Routivyx.NetworkStudio")
-    app = QApplication(sys.argv)
     app.setApplicationName("Routivyx")
     app.setApplicationDisplayName("Routivyx — Network Studio")
     app.setQuitOnLastWindowClosed(False)  # با بستن پنجره، برنامه در Tray باقی می‌ماند
-    app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    app.setLayoutDirection(ui_direction())
 
     _icon_path = backend.resource_path("icon.ico")
     if os.path.exists(_icon_path):

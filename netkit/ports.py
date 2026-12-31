@@ -7,6 +7,8 @@ port-proxy و کشف دستگاه‌های شبکه.
 `EADDRINUSE: port 3000 already in use` است و اینجا با دو کلیک حل می‌شود.
 """
 
+from i18n import tr
+
 import ipaddress
 import re
 import socket
@@ -35,10 +37,10 @@ WELL_KNOWN = {
 
 #: مجموعه‌های آماده برای اسکنر — کاربر نباید مجبور باشد پورت‌ها را حفظ باشد.
 SCAN_PRESETS = {
-    "پرکاربرد": [21, 22, 23, 25, 53, 80, 110, 143, 443, 445, 587, 993, 995, 3389, 8080],
-    "توسعه (Dev)": [3000, 3001, 4200, 5000, 5173, 5432, 3306, 6379, 8000, 8080, 8888, 9000, 27017],
-    "بازی": [25565, 27015, 27016, 7777, 7778, 3074, 3478, 3479, 3480, 6672],
-    "مدیریت شبکه": [22, 23, 80, 161, 443, 445, 3389, 5900, 8291, 8728],
+    tr('پرکاربرد'): [21, 22, 23, 25, 53, 80, 110, 143, 443, 445, 587, 993, 995, 3389, 8080],
+    tr('توسعه (Dev)'): [3000, 3001, 4200, 5000, 5173, 5432, 3306, 6379, 8000, 8080, 8888, 9000, 27017],
+    tr('بازی'): [25565, 27015, 27016, 7777, 7778, 3074, 3478, 3479, 3480, 6672],
+    tr('مدیریت شبکه'): [22, 23, 80, 161, 443, 445, 3389, 5900, 8291, 8728],
 }
 
 _PROTO_NAMES = {
@@ -138,13 +140,13 @@ def kill_process(pid, force=True):
         name = proc.name()
         proc.kill() if force else proc.terminate()
         proc.wait(timeout=5)
-        return True, f"فرایند «{name}» (PID {pid}) بسته شد."
+        return True, tr('فرایند «{}» (PID {}) بسته شد.').format(name, pid)
     except Exception as exc:  # noqa: BLE001
         # روی ویندوز بعضی فرایندها فقط با taskkill و دسترسی بالا بسته می‌شوند.
         code, out = run(f"taskkill /PID {int(pid)} /F /T", timeout=15)
         if code == 0:
-            return True, f"فرایند PID {pid} بسته شد."
-        return False, f"بستن فرایند ناموفق بود: {exc}"
+            return True, tr('فرایند PID {} بسته شد.').format(pid)
+        return False, tr('بستن فرایند ناموفق بود: {}').format(exc)
 
 
 def who_uses_port(port, proto="TCP"):
@@ -274,14 +276,14 @@ def add_portproxy(listen_port, connect_address, connect_port, listen_address="0.
            f"connectaddress={connect_address}")
     code, out = run(cmd, timeout=20)
     if code == 0:
-        return True, f"فوروارد {listen_port} → {connect_address}:{connect_port} اضافه شد."
-    return False, out.strip() or "افزودن فوروارد ناموفق بود (دسترسی ادمین لازم است)."
+        return True, tr('فوروارد {} → {}:{} اضافه شد.').format(listen_port, connect_address, connect_port)
+    return False, out.strip() or tr('افزودن فوروارد ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def delete_portproxy(listen_port, listen_address="0.0.0.0"):
     code, out = run(f"netsh interface portproxy delete v4tov4 "
                     f"listenport={int(listen_port)} listenaddress={listen_address}", timeout=20)
-    return code == 0, out.strip() or "قانون فوروارد حذف شد."
+    return code == 0, out.strip() or tr('قانون فوروارد حذف شد.')
 
 
 # ---------------------------------------------------------------------------

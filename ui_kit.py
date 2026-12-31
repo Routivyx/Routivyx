@@ -18,6 +18,8 @@
     Spinner          نشانگر بارگذاری
 """
 
+from i18n import tr, ui_direction, leading_edge
+
 import csv
 import time
 
@@ -35,7 +37,7 @@ from PyQt6.QtGui import (
 )
 
 import ui_utils
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import add_shadow, qc, right_hug, rlabel
 from widgets_basic import AvatarBadge, Icon
 from buttons import IconButton, PillButton
@@ -69,7 +71,7 @@ def input_field(placeholder="", accent=None, height=36, ltr=False, text=""):
     """QLineEdit با استایل یکسان برنامه."""
     accent = accent or COLORS["primary_lime"]
     field = QLineEdit()
-    field.setPlaceholderText(tr(placeholder))
+    field.setPlaceholderText(placeholder)
     field.setFixedHeight(height)
     field.setText(text)
     if ltr:
@@ -94,7 +96,7 @@ def input_field(placeholder="", accent=None, height=36, ltr=False, text=""):
 
 def text_area(placeholder="", height=120, mono=True):
     box = QPlainTextEdit()
-    box.setPlaceholderText(tr(placeholder))
+    box.setPlaceholderText(placeholder)
     box.setMinimumHeight(height)
     box.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
     opt = box.document().defaultTextOption()
@@ -118,10 +120,10 @@ def text_area(placeholder="", height=120, mono=True):
 
 def checkbox(text, checked=False, accent=None):
     accent = accent or COLORS["primary_lime"]
-    box = QCheckBox(tr(text))
+    box = QCheckBox(text)
     box.setChecked(checked)
     box.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-    box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    box.setLayoutDirection(ui_direction())
     box.setStyleSheet(f"""
         QCheckBox {{ color: {COLORS['secondary_text']}; font-size: 12px; spacing: 8px; }}
         QCheckBox::indicator {{
@@ -259,7 +261,7 @@ class SectionCard(QFrame):
 
     def set_subtitle(self, text):
         if self.subtitle_label is not None:
-            self.subtitle_label.setText(tr(text))
+            self.subtitle_label.setText(text)
 
     def toggle(self):
         self._collapsed = not self._collapsed
@@ -284,7 +286,7 @@ class SegmentedTabs(QWidget):
     def __init__(self, labels, accent=None, parent=None):
         super().__init__(parent)
         self.accent = accent or COLORS["primary_lime"]
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setFixedHeight(42)
         self.setStyleSheet(f"""
             QWidget {{ background-color: {COLORS['inner_card_background']}; border-radius: 11px; }}
@@ -295,7 +297,7 @@ class SegmentedTabs(QWidget):
 
         self.buttons = []
         for index, label in enumerate(labels):
-            button = QPushButton(tr(label))
+            button = QPushButton(label)
             button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             button.setCheckable(True)
             button.setFixedHeight(34)
@@ -377,7 +379,7 @@ class DataTable(QTableWidget):
         self._all_payloads = []
 
         self.setColumnCount(len(columns))
-        self.setHorizontalHeaderLabels([tr(c[0]) for c in columns])
+        self.setHorizontalHeaderLabels([c[0] for c in columns])
         self.verticalHeader().setVisible(False)
         self.verticalHeader().setDefaultSectionSize(row_height)
         self.setShowGrid(False)
@@ -387,7 +389,7 @@ class DataTable(QTableWidget):
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.setSortingEnabled(True)
         self.setWordWrap(False)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._context_menu)
         self.cellDoubleClicked.connect(self._on_double_click)
@@ -476,7 +478,7 @@ class DataTable(QTableWidget):
                     item.setFont(mono_font(8.6))
                 else:
                     item.setText(text)
-                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    item.setTextAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
                 color = colors.get((r, c)) or colors.get(r)
                 if color:
                     item.setForeground(QColor(color))
@@ -522,10 +524,10 @@ class DataTable(QTableWidget):
     def _context_menu(self, position):
         menu = QMenu(self)
         menu.setStyleSheet(_menu_style())
-        copy_cell = menu.addAction("کپی این خانه")
-        copy_row = menu.addAction("کپی کل ردیف")
+        copy_cell = menu.addAction(tr('کپی این خانه'))
+        copy_row = menu.addAction(tr('کپی کل ردیف'))
         menu.addSeparator()
-        export = menu.addAction("خروجی CSV…")
+        export = menu.addAction(tr('خروجی CSV…'))
         action = menu.exec(self.viewport().mapToGlobal(position))
         if action == copy_cell:
             item = self.itemAt(position)
@@ -562,7 +564,7 @@ class DataTable(QTableWidget):
 
     def export_csv(self, suggested="network-data.csv"):
         if not self.rowCount():
-            toast(self, "ردیفی برای ذخیره وجود ندارد.", "info")
+            toast(self, tr('ردیفی برای ذخیره وجود ندارد.'), "info")
             return False
         path, _ = QFileDialog.getSaveFileName(self, tr("ذخیره‌ی خروجی"), suggested, "CSV (*.csv)")
         if not path:
@@ -576,10 +578,10 @@ class DataTable(QTableWidget):
                 for r in range(self.rowCount()):
                     if not self.isRowHidden(r):
                         writer.writerow([self._csv_value(self.item(r, c)) for c in range(self.columnCount())])
-            toast(self, "فایل CSV ذخیره شد.")
+            toast(self, tr('فایل CSV ذخیره شد.'))
             return True
         except OSError:
-            toast(self, "فایل ذخیره نشد. مسیر و دسترسی نوشتن را بررسی کنید.", "error")
+            toast(self, tr('فایل ذخیره نشد. مسیر و دسترسی نوشتن را بررسی کنید.'), "error")
             return False
 
 
@@ -638,7 +640,7 @@ class OutputConsole(QWidget):
         "dim": "muted_text",
     }
 
-    def __init__(self, placeholder="خروجی اینجا نمایش داده می‌شود…", height=180,
+    def __init__(self, placeholder=tr('خروجی اینجا نمایش داده می‌شود…'), height=180,
                  toolbar=True, parent=None):
         super().__init__(parent)
         outer = QVBoxLayout(self)
@@ -651,11 +653,11 @@ class OutputConsole(QWidget):
             self.status = rlabel("", 10, COLORS["muted_text"])
             bar.addWidget(self.status, 1)
             for name, tip, slot in (
-                ("copy", "کپی خروجی", self.copy_all),
-                ("trash", "پاک‌کردن", self.clear),
+                ("copy", tr('کپی خروجی'), self.copy_all),
+                ("trash", tr('پاک‌کردن'), self.clear),
             ):
                 button = IconButton(name, 26, COLORS["muted_text"], border=False)
-                button.setToolTip(tr(tip))
+                button.setToolTip(tip)
                 button.clicked.connect(slot)
                 bar.addWidget(button)
             outer.addLayout(bar)
@@ -664,7 +666,7 @@ class OutputConsole(QWidget):
 
         self.view = QPlainTextEdit()
         self.view.setReadOnly(True)
-        self.view.setPlaceholderText(tr(placeholder))
+        self.view.setPlaceholderText(placeholder)
         self.view.setMinimumHeight(height)
         self.view.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
@@ -700,11 +702,11 @@ class OutputConsole(QWidget):
 
     def copy_all(self):
         QGuiApplication.clipboard().setText(self.view.toPlainText())
-        self.set_status("در کلیپ‌بورد کپی شد.")
+        self.set_status(tr('در کلیپ‌بورد کپی شد.'))
 
     def set_status(self, text, kind="dim"):
         if self.status is not None:
-            self.status.setText(tr(text))
+            self.status.setText(text)
             color = COLORS.get(self.KIND_COLORS.get(kind, "muted_text"), COLORS["muted_text"])
             self.status.setStyleSheet(f"color: {color}; font-size: 10px;")
 
@@ -744,7 +746,7 @@ class StatTile(QFrame):
         self.value_label = QLabel(str(value))
         self.value_label.setTextFormat(Qt.TextFormat.PlainText)
         self.value_label.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        self.value_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.value_label.setAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
         self.value_label.setStyleSheet(f"color: {accent}; font-size: 17px; font-weight: 700;")
         column.addWidget(self.value_label)
         self.label_widget = rlabel(label, 10, COLORS["muted_text"])
@@ -760,7 +762,7 @@ class StatTile(QFrame):
             self.value_label.setStyleSheet(f"color: {accent}; font-size: 17px; font-weight: 700;")
 
     def set_label(self, text):
-        self.label_widget.setText(tr(text))
+        self.label_widget.setText(text)
 
 
 class KeyValueGrid(QWidget):
@@ -815,13 +817,13 @@ class StatusPill(QLabel):
 
     def __init__(self, text="", color=None, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.set_state(text, color or COLORS["muted_text"])
 
     def set_state(self, text, color=None):
         color = color or COLORS["muted_text"]
-        self.setText(tr(text))
+        self.setText(text)
         self.setStyleSheet(f"""
             color: {color};
             background-color: {qc(QColor(color), 26).name(QColor.NameFormat.HexArgb)};
@@ -1027,13 +1029,13 @@ def toast(widget, text, kind="ok", duration=3200):
     return Toast(window, text, kind, duration)
 
 
-def confirm(parent, title, message, danger=False, confirm_text="تایید", cancel_text="انصراف"):
+def confirm(parent, title, message, danger=False, confirm_text=tr('تایید'), cancel_text=tr('انصراف')):
     """دیالوگ تایید هم‌سبک با برنامه. خروجی: `True` اگر کاربر تایید کرد."""
     dialog = QDialog(parent)
     dialog.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog)
     dialog.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
     dialog.setModal(True)
-    dialog.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    dialog.setLayoutDirection(ui_direction())
 
     shell = QVBoxLayout(dialog)
     shell.setContentsMargins(0, 0, 0, 0)
@@ -1122,7 +1124,7 @@ class SearchBox(QWidget):
     changed = pyqtSignal(str)
     submitted = pyqtSignal(str)
 
-    def __init__(self, placeholder="جست‌وجو…", accent=None, width=None, parent=None):
+    def __init__(self, placeholder=tr('جست‌وجو…'), accent=None, width=None, parent=None):
         super().__init__(parent)
         self.setStyleSheet("background: transparent;")
         row = QHBoxLayout(self)

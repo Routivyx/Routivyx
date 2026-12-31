@@ -1,4 +1,6 @@
 """Local DNS ranking and automatic switching controls."""
+
+from i18n import tr
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget, QProgressBar
 from PyQt6.QtGui import QFont
 from ui_utils import ltr_label, right_hug, rlabel
@@ -16,11 +18,11 @@ class AutoModePage(QWidget):
         super().__init__(parent)
         outer = QVBoxLayout(self)
         outer.setSpacing(12)
-        head = PageHeader("انتخاب هوشمند DNS", "سنجش مستقیم از مسیر فعلی ویندوز • بدون سرویس واسط", "brain")
-        test = head.add_action(primary_button("فقط سنجش", icon="activity", width=148))
+        head = PageHeader(tr('انتخاب هوشمند DNS'), tr('سنجش مستقیم از مسیر فعلی ویندوز • بدون سرویس واسط'), "brain")
+        test = head.add_action(primary_button(tr('فقط سنجش'), icon="activity", width=148))
         test.clicked.connect(lambda: AUTO_ENGINE.run_analysis(preview=True))
         outer.addWidget(head)
-        cat_card = SectionCard("تغییر خودکار DNS کارت انتخابی", "bolt")
+        cat_card = SectionCard(tr('تغییر خودکار DNS کارت انتخابی'), "bolt")
         toggle = ToggleSwitch(checked=AUTO_ENGINE.enabled)
         toggle.toggled_signal.connect(AUTO_ENGINE.set_enabled)
         AUTO_ENGINE.enabled_changed.connect(toggle.setChecked)
@@ -42,7 +44,7 @@ class AutoModePage(QWidget):
         cat_lay.addWidget(self.domains)
         self._sync_category_chips(AUTO_ENGINE.category)
         AUTO_ENGINE.category_changed.connect(self._sync_category_chips)
-        cat_lay.addWidget(rlabel("سه پاسخ موفق و دو برد پیاپی لازم است. اگر DNS فعلی هر سه پاسخ را بدهد، هزینه باید حداقل ۱۵٪ و ۵ میلی‌ثانیه کمتر باشد.", 12, COLORS["secondary_text"], wrap=True))
+        cat_lay.addWidget(rlabel(tr('سه پاسخ موفق و دو برد پیاپی لازم است. اگر DNS فعلی هر سه پاسخ را بدهد، هزینه باید حداقل ۱۵٪ و ۵ میلی‌ثانیه کمتر باشد.'), 12, COLORS["secondary_text"], wrap=True))
         self.bar = QProgressBar()
         self.bar.setFixedHeight(5)
         self.bar.setTextVisible(False)
@@ -53,17 +55,17 @@ class AutoModePage(QWidget):
         AUTO_ENGINE.status_changed.connect(self.note.setText)
         AUTO_ENGINE.progress.connect(self.progress)
         outer.addWidget(cat_card)
-        results = SectionCard("رتبه‌بندی آخرین سنجش", "server", accent=COLORS["cyan"])
-        export = results.add_action(ghost_button("خروجی CSV", width=124))
-        self.table = DataTable([("رتبه",60),("سرور",0),("IPv4",142),("موفق",68),("میانه",80),("نوسان",80),("هزینه",86)],row_height=36)
+        results = SectionCard(tr('رتبه‌بندی آخرین سنجش'), "server", accent=COLORS["cyan"])
+        export = results.add_action(ghost_button(tr('خروجی CSV'), width=124))
+        self.table = DataTable([(tr('رتبه'),60),(tr('سرور'),0),("IPv4",142),(tr('موفق'),68),(tr('میانه'),80),(tr('نوسان'),80),(tr('هزینه'),86)],row_height=36)
         self.table.setMinimumHeight(194)
         export.clicked.connect(lambda:self.table.export_csv("Routivyx-smart.csv"))
         results.body.addWidget(self.table)
-        results.body.addWidget(rlabel("زمان‌ها به میلی‌ثانیه‌اند. هزینه برابر میانه به‌علاوه یک‌چهارم فاصله سریع‌ترین و کندترین پاسخ و ۹۰۰ برای هر پاسخ از دست رفته است. کمتر بهتر است.",11,COLORS["muted_text"],wrap=True))
+        results.body.addWidget(rlabel(tr('زمان‌ها به میلی‌ثانیه‌اند. هزینه برابر میانه به‌علاوه یک‌چهارم فاصله سریع‌ترین و کندترین پاسخ و ۹۰۰ برای هر پاسخ از دست رفته است. کمتر بهتر است.'),11,COLORS["muted_text"],wrap=True))
         outer.addWidget(results)
         AUTO_ENGINE.ranking.connect(self.render)
         self.render(AUTO_ENGINE.rows)
-        history = SectionCard("تاریخچه تغییرات خودکار", "history")
+        history = SectionCard(tr('تاریخچه تغییرات خودکار'), "history")
         self.history_rows_container = QVBoxLayout()
         history.body.addLayout(self.history_rows_container)
         self._render_history()
@@ -77,7 +79,7 @@ class AutoModePage(QWidget):
 
     def render(self, rows):
         self.bar.setValue(self.bar.maximum() if rows else 0)
-        self.table.set_rows([[i, r["name"] + (" • فعلی" if r["current"] else ""),
+        self.table.set_rows([[i, r["name"] + (tr(' • فعلی') if r["current"] else ""),
                               r["address"], f"{r['hits']}/3",
                               *(r[k] if r[k] is not None else "—" for k in ("ms","spread","cost"))]
                              for i,r in enumerate(rows,1)])
@@ -106,7 +108,7 @@ class AutoModePage(QWidget):
                         sw.deleteLater()
 
         if not AUTO_SWITCH_HISTORY:
-            empty = rlabel("هنوز هیچ سوییچ خودکاری رخ نداده است.", 11, COLORS["muted_text"])
+            empty = rlabel(tr('هنوز هیچ سوییچ خودکاری رخ نداده است.'), 11, COLORS["muted_text"])
             self.history_rows_container.addLayout(right_hug(empty))
             return
 

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-REM Routivyx v3.0.0 — Windows release build script
+REM Routivyx v3.1.0 — Windows release build script
 REM Usage:
 REM   build.bat                  -> outputs to dist\Routivyx\Routivyx.exe
 REM   build.bat D:\RoutivyxBuild  -> outputs to custom folder (recommended if project drive is low on space)
@@ -24,7 +24,9 @@ if errorlevel 1 (
 echo [2/3] Checking offline network and UI workflows...
 python -m unittest -q
 if errorlevel 1 goto :error
-python main.py --self-test
+python main.py --self-test --lang=fa
+if errorlevel 1 goto :error
+python main.py --self-test --lang=en
 if errorlevel 1 goto :error
 
 echo [3/3] Building Routivyx with PyInstaller...
@@ -32,7 +34,9 @@ python -m PyInstaller --noconfirm --clean --workpath "%OUT_ROOT%\build" --distpa
 if errorlevel 1 goto :error
 
 echo.
-python -c "import subprocess,sys; sys.exit(subprocess.run([sys.argv[1], '--self-test'], timeout=120).returncode)" "%OUT_ROOT%\dist\Routivyx\Routivyx.exe"
+python -c "import subprocess,sys; sys.exit(subprocess.run([sys.argv[1], '--self-test', '--lang=fa'], timeout=120).returncode)" "%OUT_ROOT%\dist\Routivyx\Routivyx.exe"
+if errorlevel 1 goto :error
+python -c "import subprocess,sys; sys.exit(subprocess.run([sys.argv[1], '--self-test', '--lang=en'], timeout=120).returncode)" "%OUT_ROOT%\dist\Routivyx\Routivyx.exe"
 if errorlevel 1 goto :error
 echo Build succeeded: "%OUT_ROOT%\dist\Routivyx\Routivyx.exe"
 exit /b 0

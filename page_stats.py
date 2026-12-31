@@ -5,6 +5,8 @@
 هر DNS اندازه‌گیری‌شده. داده‌های قدیمی‌تر از یک هفته به‌صورت خودکار در
 استارتاپ برنامه پاک می‌شوند (dns_backend.purge_old_ping_samples)."""
 
+from i18n import tr
+
 import datetime
 
 from PyQt6.QtWidgets import (
@@ -26,7 +28,7 @@ from ui_utils import add_shadow, card_frame, ltr_label, make_scroll_area, pick_f
 from buttons import PillButton
 from dashboard_page import SimplePageHeader
 
-DAY_NAMES_FA = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه", "یکشنبه"]
+DAY_NAMES_FA = [tr('دوشنبه'), tr('سه‌شنبه'), tr('چهارشنبه'), tr('پنج‌شنبه'), tr('جمعه'), tr('شنبه'), tr('یکشنبه')]
 
 
 class StatsChartWidget(QWidget):
@@ -64,7 +66,7 @@ class StatsChartWidget(QWidget):
             p.setPen(QColor(COLORS["muted_text"]))
             p.setFont(pick_font(12))
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                       "هنوز داده‌ی آماری‌ای ثبت نشده — کمی صبر کنید تا چند پینگ ثبت شود")
+                       tr('هنوز داده‌ی آماری‌ای ثبت نشده — کمی صبر کنید تا چند پینگ ثبت شود'))
             return
 
         values = [v for _, v in self.buckets if v is not None]
@@ -189,10 +191,10 @@ class SummaryChip(QFrame):
         head.addStretch()
         lay.addLayout(head)
 
-        avg_lbl = ltr_label(f"{stats['avg']:.0f} ms میانگین", 13, COLORS["primary_lime"], QFont.Weight.Bold)
+        avg_lbl = ltr_label(tr('{} ms میانگین').format(f"{stats['avg']:.0f}"), 13, COLORS["primary_lime"], QFont.Weight.Bold)
         lay.addWidget(avg_lbl)
 
-        detail = ltr_label(f"کمینه {stats['min']:.0f} · بیشینه {stats['max']:.0f} · {stats['count']} نمونه",
+        detail = ltr_label(tr('کمینه {} · بیشینه {} · {} نمونه').format(f"{stats['min']:.0f}", f"{stats['max']:.0f}", stats['count']),
                             10, COLORS["muted_text"])
         lay.addWidget(detail)
 
@@ -206,9 +208,9 @@ class ConnectionStatsPage(QWidget):
 
         header_row = QHBoxLayout()
         header_row.addLayout(SimplePageHeader(
-            "آمار اتصال", "روند پینگ DNSهای اندازه‌گیری‌شده در بازهٔ انتخابی تنظیمات"))
+            tr('آمار اتصال'), tr('روند پینگ DNSهای اندازه‌گیری‌شده در بازهٔ انتخابی تنظیمات')))
         header_row.addStretch()
-        self.clear_btn = PillButton("پاکسازی تاریخچه", "rgba(255,90,90,0.08)", "rgba(255,90,90,0.30)",
+        self.clear_btn = PillButton(tr('پاکسازی تاریخچه'), "rgba(255,90,90,0.08)", "rgba(255,90,90,0.30)",
                                      COLORS["danger"], "rgba(255,90,90,0.16)", h=34, icon="trash")
         self.clear_btn.clicked.connect(self._on_clear_clicked)
         header_row.addWidget(self.clear_btn, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -226,9 +228,9 @@ class ConnectionStatsPage(QWidget):
         chart_lay.setSpacing(10)
 
         chart_head = QHBoxLayout()
-        chart_head.addLayout(right_hug(rlabel("روند پینگ (میانگین ساعتی)", 13, COLORS["primary_text"], QFont.Weight.DemiBold)))
+        chart_head.addLayout(right_hug(rlabel(tr('روند پینگ (میانگین ساعتی)'), 13, COLORS["primary_text"], QFont.Weight.DemiBold)))
         chart_head.addStretch()
-        self.range_lbl = ltr_label("بازهٔ اخیر", 10, COLORS["muted_text"])
+        self.range_lbl = ltr_label(tr('بازهٔ اخیر'), 10, COLORS["muted_text"])
         chart_head.addWidget(self.range_lbl)
         chart_lay.addLayout(chart_head)
 
@@ -241,7 +243,7 @@ class ConnectionStatsPage(QWidget):
         s_lay = QVBoxLayout(summary_card)
         s_lay.setContentsMargins(18, 16, 18, 16)
         s_lay.setSpacing(10)
-        s_lay.addLayout(right_hug(rlabel("خلاصه‌ی هر DNS", 13, COLORS["primary_text"], QFont.Weight.DemiBold)))
+        s_lay.addLayout(right_hug(rlabel(tr('خلاصه‌ی هر DNS'), 13, COLORS["primary_text"], QFont.Weight.DemiBold)))
 
         from PyQt6.QtWidgets import QGridLayout
         self.summary_wrap = QGridLayout()
@@ -249,7 +251,7 @@ class ConnectionStatsPage(QWidget):
         
         s_lay.addLayout(self.summary_wrap)
         self.empty_lbl = rlabel(
-            "به‌محض ثبت چند پینگ از داشبورد یا کارت‌های DNS، آمار این‌جا نمایش داده می‌شود.",
+            tr('به‌محض ثبت چند پینگ از داشبورد یا کارت‌های DNS، آمار این‌جا نمایش داده می‌شود.'),
             11, COLORS["muted_text"])
         self.empty_lbl.setWordWrap(True)
         s_lay.addWidget(self.empty_lbl)
@@ -261,8 +263,8 @@ class ConnectionStatsPage(QWidget):
 
     def _on_clear_clicked(self):
         box = QMessageBox(self)
-        box.setWindowTitle("پاکسازی تاریخچه")
-        box.setText("تمام تاریخچه‌ی آماری پینگ‌ها برای همیشه حذف شود؟")
+        box.setWindowTitle(tr('پاکسازی تاریخچه'))
+        box.setText(tr('تمام تاریخچه‌ی آماری پینگ‌ها برای همیشه حذف شود؟'))
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
         box.setIcon(QMessageBox.Icon.Warning)
         if box.exec() == QMessageBox.StandardButton.Yes:
@@ -275,7 +277,7 @@ class ConnectionStatsPage(QWidget):
 
     def reload(self):
         days = backend.load_settings().get("retention_days",7)
-        self.range_lbl.setText(f"{days} روز اخیر")
+        self.range_lbl.setText(tr('{} روز اخیر').format(days))
         try:
             rows = backend.get_ping_samples(days=days)
         except Exception as e:

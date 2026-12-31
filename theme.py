@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""رنگ‌های تم (تاریک/روشن)، دیکشنری ترجمه‌ی fa->en و تابع tr()."""
+"""رنگ‌های تم (تاریک/روشن)، پالت‌های رابط کاربری."""
 
 import dns_backend as backend
 
@@ -110,77 +110,3 @@ def _resolve_active_theme_name():
 ACTIVE_THEME_NAME = _resolve_active_theme_name()
 
 COLORS = dict(THEMES[ACTIVE_THEME_NAME])
-
-def _resolve_active_language():
-    try:
-        return backend.load_settings().get("language", "fa")
-    except Exception:
-        return "fa"
-
-ACTIVE_LANG = _resolve_active_language()
-
-TRANSLATIONS = {
-    # sidebar
-    "داشبورد": "Dashboard", "لیست DNS ها": "DNS List", "DNS دستی": "Custom DNS",
-    "پینگ بازی‌ها": "Game Ping", "انتخاب خودکار DNS": "Auto DNS",
-    "ابزارهای شبکه": "Network Tools",
-    "تنظیمات": "Settings",
-    # page headers
-    "همه‌ی سرورهای DNS موجود را مشاهده و مدیریت کنید": "View and manage all available DNS servers",
-    "یک سرور DNS سفارشی اضافه کنید یا موارد قبلی را مدیریت کنید": "Add a custom DNS server or manage existing ones",
-    "انتخاب خودکار بهترین DNS با سنجش زمان پاسخ": "Automatically pick the best DNS",
-    "ترجیحات برنامه را مدیریت کنید": "Manage app preferences",
-    "ابزارهای شبکه و DNS": "Network & DNS Tools",
-    "مجموعه‌ای از ابزارهای واقعی برای عیب‌یابی شبکه و DNS": "A set of real tools for network and DNS troubleshooting",
-    # common buttons / actions
-    "اتصال": "Connect", "اتصال مجدد": "Reconnect", "قطع اتصال": "Disconnect",
-    "متصل ✓": "Connected ✓", "متصل": "Connected", "قطع": "Disconnected",
-    "بروزرسانی": "Refresh", "در حال بررسی...": "Checking...", "در حال اتصال...": "Connecting...",
-    "ذخیره": "Save", "انصراف": "Cancel", "حذف": "Delete", "مدیریت": "Manage",
-    "مدیریت کامل": "Full Management", "مشاهده کامل": "View All",
-    "مشاهده لیست کامل بازی‌ها": "View Full Game List",
-    "تست مجدد همه": "Retest All", "پینگ گرفتن از همه سرورها": "Ping All Servers",
-    "ذخیره و اتصال": "Save & Connect", "ذخیره و فعال‌سازی": "Save & Activate",
-    "تنظیم شورتکات‌ها": "Configure Shortcuts",
-    "بازنشانی به پیش‌فرض": "Reset to Default", "اعطای دسترسی و ادامه": "Grant Access & Continue",
-    "ادامه بدون دسترسی ادمین (محدود)": "Continue Without Admin (Limited)",
-    "شروع ردیابی": "Start Trace", "جست‌وجو": "Search", "بررسی": "Check", "پینگ بگیر": "Ping",
-    # dashboard / cards
-    "سلامت شبکه": "Network Health", "اتصال فعلی": "Current Connection",
-    "DNS های منتخب من": "My Selected DNS Servers", "میانبرهای سریع": "Quick Shortcuts",
-    "سرور منتخب": "selected server", "مدت زمان اتصال": "Connection Duration",
-    "حجم ترافیک": "Data Usage", "آخرین تست پینگ": "Last Ping Test", "پایداری اتصال": "Connection Stability",
-    "همین الان": "Just now", "روند پینگ": "Ping Trend", "عالی": "Excellent",
-    "متوسط": "Fair", "ضعیف": "Poor", "بی‌پاسخ": "No response",
-    "هیچ DNSی متصل نیست": "No DNS Connected",
-    "اتصال اینترنت: متصل": "Internet: Connected", "اتصال اینترنت: قطع": "Internet: Disconnected",
-    # settings
-    "ظاهر و زبان برنامه": "App Appearance & Language", "تم رنگی:": "Color Theme:", "زبان:": "Language:",
-    "تاریک": "Dark", "روشن": "Light", "فارسی": "Persian",
-    "عمومی": "General", "شبکه و DNS": "Network & DNS", "اعلان‌ها": "Notifications", "پیشرفته": "Advanced",
-    "اجرای خودکار با ویندوز": "Launch with Windows", "اجرا در پس‌زمینه (Tray)": "Run in Background (Tray)",
-    "همیشه با دسترسی مدیر سیستم اجرا شو": "Always run as Administrator",
-    "بروزرسانی خودکار DNS": "Auto-update DNS", "سوییچ خودکار هنگام قطعی": "Auto-switch on Outage",
-    "اولویت IPv6": "Prefer IPv6", "اعلان‌های سیستم": "System Notifications",
-    "هشدار افت کیفیت DNS": "DNS Quality Warning", "اعلان بروزرسانی برنامه": "App Update Notification",
-    "ارسال گزارش خطا (Anonymous)": "Send Error Reports (Anonymous)", "حالت توسعه‌دهنده": "Developer Mode",
-    # misc widely-used
-    "در حال سنجش": "Measuring", "در حال سنجش...": "Measuring...", "بهترین: ": "Best: ",
-    "دسته‌ی کاربرد": "Use-case Category", "همه": "All", "گیمینگ": "Gaming",
-    "دانلود": "Download", "وب‌گردی": "Browsing", "برنامه‌نویسی": "Development",
-    "خروجی": "Output", "در حال بررسی اتصال...": "Checking connection...",
-    "در صف سنجش...": "Queued for measurement...",
-    "دسترسی مدیر سیستم لازم است": "Administrator Access Required",
-    "افزودن به منتخب‌ها": "Add to Favorites", "بازنشانی برنامه": "Reset App",
-    "هنوز DNS سفارشی‌ای ذخیره نکرده‌اید.": "You haven't saved any custom DNS yet.",
-    "مناسب برای بازی‌های آنلاین و کاهش پینگ": "Great for online gaming and lower ping",
-    "زبان و ظاهر": "Language & Appearance",
-    "در حال پینگ‌گیری...": "Pinging...",
-}
-
-def tr(text):
-    """اگر زبان فعال انگلیسی باشد، ترجمه‌ی موجود را برمی‌گرداند؛ در غیر این
-    صورت (یا اگر ترجمه‌ای برای این متن نباشد)، متن اصلی بدون تغییر برمی‌گردد."""
-    if ACTIVE_LANG != "en":
-        return text
-    return TRANSLATIONS.get(text, text)

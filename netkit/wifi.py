@@ -9,6 +9,8 @@
 تجزیه‌ی متنیِ محتاطانه (تکیه بر SSID/BSSID/٪ که ترجمه نمی‌شوند) برمی‌گردیم.
 """
 
+from i18n import tr
+
 import glob
 import os
 import re
@@ -76,7 +78,7 @@ def _parse_profile_xml(path):
 
 def delete_profile(name):
     code, out = run(f'netsh wlan delete profile name="{name}"', timeout=15)
-    return code == 0, out.strip() or "پروفایل حذف شد."
+    return code == 0, out.strip() or tr('پروفایل حذف شد.')
 
 
 def export_profile(name, folder):
@@ -95,7 +97,7 @@ def connect(name, interface=None):
     if interface:
         cmd += f' interface="{interface}"'
     code, out = run(cmd, timeout=25)
-    return code == 0, out.strip() or "درخواست اتصال ارسال شد."
+    return code == 0, out.strip() or tr('درخواست اتصال ارسال شد.')
 
 
 def disconnect(interface=None):
@@ -103,7 +105,7 @@ def disconnect(interface=None):
     if interface:
         cmd.append(f"interface={interface}")
     code, out = run(cmd, timeout=20, shell=False)
-    return code == 0, out.strip() or "اتصال Wi-Fi قطع شد."
+    return code == 0, out.strip() or tr('اتصال Wi-Fi قطع شد.')
 
 
 # ---------------------------------------------------------------------------
@@ -169,7 +171,7 @@ def parse_interface(out):
         if mc:
             info["channel"] = int(mc.group(1))
         field, _, value = line.partition(":")
-        key = {"name":"interface", "نام":"interface", "band":"band", "باند":"band",
+        key = {"name":"interface", tr('نام'):"interface", "band":"band", tr('باند'):"band",
                "authentication":"auth", "radio type":"radio", "state":"state",
                "receive rate (mbps)":"rx", "transmit rate (mbps)":"tx"}.get(field.strip().lower())
         if key:
@@ -207,7 +209,7 @@ def scan_networks():
             if current:
                 networks.append(current)
             ssid = m.group(2).strip()
-            current = {"ssid": ssid or "(مخفی)", "signal": 0, "auth": "", "encryption": "",
+            current = {"ssid": ssid or tr('(مخفی)'), "signal": 0, "auth": "", "encryption": "",
                        "channel": 0, "band": "", "bssid": "", "saved": ssid in saved}
             continue
         if current is None:
@@ -227,7 +229,7 @@ def scan_networks():
             current["channel"] = int(mc.group(1))
             if not current["band"]:
                 current["band"] = _band_for_channel(current["channel"]) + " ?"
-        if line.strip().lower().startswith(("band ", "band:", "باند")):
+        if line.strip().lower().startswith(("band ", "band:", tr('باند'))):
             current["band"] = line.partition(":")[2].strip()
         if not current["auth"] and ":" in line:
             for token in _AUTH_TOKENS:
@@ -244,13 +246,13 @@ def scan_networks():
 def signal_quality(percent):
     """درصد سیگنال را به برچسب فارسیِ خوانا تبدیل می‌کند."""
     if percent >= 80:
-        return "عالی"
+        return tr('عالی')
     if percent >= 60:
-        return "خوب"
+        return tr('خوب')
     if percent >= 40:
-        return "متوسط"
+        return tr('متوسط')
     if percent > 0:
-        return "ضعیف"
+        return tr('ضعیف')
     return "—"
 
 

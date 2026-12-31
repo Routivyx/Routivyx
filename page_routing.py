@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی مسیریابی: جدول مسیرها و جدول ARP (همسایه‌های لایه‌ی ۲)."""
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
-from PyQt6.QtCore import Qt
 
 from theme import COLORS
 from ui_utils import right_hug
@@ -21,20 +22,20 @@ from netkit import routing as nk_routing
 class RoutingPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(10)
 
         self.header = PageHeader(
-            "مسیریابی و ARP", "ترافیک شبکه از کدام مسیر می‌رود و چه دستگاه‌هایی همسایه‌ی شما هستند",
+            tr('مسیریابی و ARP'), tr('ترافیک شبکه از کدام مسیر می‌رود و چه دستگاه‌هایی همسایه‌ی شما هستند'),
             icon="route", accent=COLORS["purple"])
-        refresh = self.header.add_action(ghost_button("بروزرسانی", icon="refresh", width=118))
+        refresh = self.header.add_action(ghost_button(tr('بروزرسانی'), icon="refresh", width=118))
         refresh.clicked.connect(self.reload)
         root.addWidget(self.header)
 
-        self.tabs = SegmentedTabs(["جدول مسیریابی", "جدول ARP"], accent=COLORS["purple"])
+        self.tabs = SegmentedTabs([tr('جدول مسیریابی'), tr('جدول ARP')], accent=COLORS["purple"])
         self.tabs.changed.connect(self._on_tab)
         root.addWidget(self.tabs)
 
@@ -67,17 +68,17 @@ class RoutingPage(QWidget):
 
         tiles = QHBoxLayout()
         tiles.setSpacing(9)
-        self.tile_routes = StatTile("کل مسیرها", "—", COLORS["purple"], "route")
-        self.tile_default = StatTile("Gateway پیش‌فرض", "—", COLORS["primary_lime"], "target")
-        self.tile_metric = StatTile("Metric مسیر پیش‌فرض", "—", COLORS["cyan"], "activity")
+        self.tile_routes = StatTile(tr('کل مسیرها'), "—", COLORS["purple"], "route")
+        self.tile_default = StatTile(tr('Gateway پیش‌فرض'), "—", COLORS["primary_lime"], "target")
+        self.tile_metric = StatTile(tr('Metric مسیر پیش‌فرض'), "—", COLORS["cyan"], "activity")
         for tile in (self.tile_routes, self.tile_default, self.tile_metric):
             tiles.addWidget(tile, 1)
         layout.addLayout(tiles)
 
         card = SectionCard(
-            "مسیرهای فعال", "route", accent=COLORS["purple"],
-            subtitle="هر بسته بر اساس دقیق‌ترین مسیرِ منطبق فرستاده می‌شود — مسیر ۰.۰.۰.۰/۰ یعنی «بقیه‌ی اینترنت»")
-        self.route_search = SearchBox("جست‌وجوی مقصد یا gateway…", COLORS["purple"], width=250)
+            tr('مسیرهای فعال'), "route", accent=COLORS["purple"],
+            subtitle=tr('هر بسته بر اساس دقیق‌ترین مسیرِ منطبق فرستاده می‌شود — مسیر ۰.۰.۰.۰/۰ یعنی «بقیه‌ی اینترنت»'))
+        self.route_search = SearchBox(tr('جست‌وجوی مقصد یا gateway…'), COLORS["purple"], width=250)
         self.route_search.changed.connect(lambda text: self.route_table.filter(text))
         card.actions.addWidget(self.route_search)
 
@@ -85,32 +86,32 @@ class RoutingPage(QWidget):
         card.body.addWidget(self.route_progress)
 
         self.route_table = DataTable([
-            ("مقصد", 168), ("ماسک", 150), ("Gateway", 150), ("Metric", 92),
-            ("کارت شبکه", 0), ("منبع", 120), ("ماندگار", 100),
+            (tr('مقصد'), 168), (tr('ماسک'), 150), ("Gateway", 150), ("Metric", 92),
+            (tr('کارت شبکه'), 0), (tr('منبع'), 120), (tr('ماندگار'), 100),
         ], accent=COLORS["purple"])
         self.route_table.setMinimumHeight(280)
         card.body.addWidget(self.route_table, 1)
 
-        delete_button = danger_button("حذف مسیر انتخاب‌شده", icon="trash", width=178)
+        delete_button = danger_button(tr('حذف مسیر انتخاب‌شده'), icon="trash", width=178)
         delete_button.clicked.connect(self._delete_route)
         card.body.addLayout(kit.button_row(delete_button))
         layout.addWidget(card, 1)
 
         add_card = SectionCard(
-            "افزودن مسیر ثابت", "plus", accent=COLORS["primary_lime"],
-            subtitle="مثال کاربردی: فرستادن ترافیک یک زیرشبکه از VPN، بدون اینکه کل اینترنت از VPN رد شود")
+            tr('افزودن مسیر ثابت'), "plus", accent=COLORS["primary_lime"],
+            subtitle=tr('مثال کاربردی: فرستادن ترافیک یک زیرشبکه از VPN، بدون اینکه کل اینترنت از VPN رد شود'))
         self.field_dest = input_field("10.0.0.0", COLORS["primary_lime"], ltr=True)
         self.field_mask = input_field("255.0.0.0", COLORS["primary_lime"], ltr=True)
         self.field_gateway = input_field("192.168.1.1", COLORS["primary_lime"], ltr=True)
         self.field_metric = input_field("1", COLORS["primary_lime"], ltr=True)
-        add_card.body.addWidget(form_row("شبکه‌ی مقصد", self.field_dest))
-        add_card.body.addWidget(form_row("ماسک", self.field_mask))
+        add_card.body.addWidget(form_row(tr('شبکه‌ی مقصد'), self.field_dest))
+        add_card.body.addWidget(form_row(tr('ماسک'), self.field_mask))
         add_card.body.addWidget(form_row("Gateway", self.field_gateway))
         add_card.body.addWidget(form_row("Metric", self.field_metric,
-                                          hint="عدد کمتر یعنی اولویت بالاتر"))
-        self.persistent = kit.checkbox("مسیر پس از ری‌استارت هم باقی بماند", True, COLORS["primary_lime"])
+                                          hint=tr('عدد کمتر یعنی اولویت بالاتر')))
+        self.persistent = kit.checkbox(tr('مسیر پس از ری‌استارت هم باقی بماند'), True, COLORS["primary_lime"])
         add_card.body.addLayout(right_hug(self.persistent))
-        add_button = primary_button("افزودن مسیر", COLORS["primary_lime"], icon="plus", width=140)
+        add_button = primary_button(tr('افزودن مسیر'), COLORS["primary_lime"], icon="plus", width=140)
         add_button.clicked.connect(self._add_route)
         add_card.body.addLayout(kit.button_row(add_button))
         layout.addWidget(add_card)
@@ -131,8 +132,8 @@ class RoutingPage(QWidget):
                 default_route = route
             rows.append([
                 route["destination"] or route["prefix"], route["mask"] or "—",
-                route["gateway"] or "مستقیم", route["metric"], route["interface"] or "—",
-                route["protocol"] or "—", "بله" if route["persistent"] else "خیر",
+                route["gateway"] or tr('مستقیم'), route["metric"], route["interface"] or "—",
+                route["protocol"] or "—", tr('بله') if route["persistent"] else tr('خیر'),
             ])
             payloads.append(route)
             if is_default:
@@ -155,16 +156,15 @@ class RoutingPage(QWidget):
     def _delete_route(self):
         route = self.route_table.selected_payload()
         if not route:
-            toast(self, "اول یک مسیر را انتخاب کنید.", "warn")
+            toast(self, tr('اول یک مسیر را انتخاب کنید.'), "warn")
             return
         if route["prefix"] in ("0.0.0.0/0", "::/0"):
-            if not confirm(self, "حذف مسیر پیش‌فرض",
-                           "این مسیرِ پیش‌فرضِ اینترنت است. با حذف آن، اتصال اینترنت این دستگاه "
-                           "قطع می‌شود تا وقتی مسیر تازه‌ای اضافه یا کارت شبکه ری‌استارت شود. مطمئنید؟",
-                           danger=True, confirm_text="بله، حذف کن"):
+            if not confirm(self, tr('حذف مسیر پیش‌فرض'),
+                           tr('این مسیرِ پیش‌فرضِ اینترنت است. با حذف آن، اتصال اینترنت این دستگاه قطع می‌شود تا وقتی مسیر تازه‌ای اضافه یا کارت شبکه ری‌استارت شود. مطمئنید؟'),
+                           danger=True, confirm_text=tr('بله، حذف کن')):
                 return
-        elif not confirm(self, "حذف مسیر", f"مسیر {route['prefix']} حذف شود؟",
-                         danger=True, confirm_text="حذف"):
+        elif not confirm(self, tr('حذف مسیر'), tr('مسیر {} حذف شود؟').format(route['prefix']),
+                         danger=True, confirm_text=tr('حذف')):
             return
         run_task(self, nk_routing.delete_route, route["destination"], route["mask"] or None,
                  on_done=self._on_route_result,
@@ -180,27 +180,27 @@ class RoutingPage(QWidget):
         body, layout = kit.page_body()
 
         card = SectionCard(
-            "جدول ARP", "link", accent=COLORS["cyan"],
-            subtitle="نگاشت IP به MAC برای دستگاه‌های شبکه‌ی محلی — کهنه‌شدن این جدول باعث قطعی‌های عجیب می‌شود")
-        self.arp_search = SearchBox("جست‌وجوی IP، MAC یا سازنده…", COLORS["cyan"], width=250)
+            tr('جدول ARP'), "link", accent=COLORS["cyan"],
+            subtitle=tr('نگاشت IP به MAC برای دستگاه‌های شبکه‌ی محلی — کهنه‌شدن این جدول باعث قطعی‌های عجیب می‌شود'))
+        self.arp_search = SearchBox(tr('جست‌وجوی IP، MAC یا سازنده…'), COLORS["cyan"], width=250)
         self.arp_search.changed.connect(lambda text: self.arp_table.filter(text))
         card.actions.addWidget(self.arp_search)
-        reload_button = card.add_action(ghost_button("بروزرسانی", icon="refresh", width=112))
+        reload_button = card.add_action(ghost_button(tr('بروزرسانی'), icon="refresh", width=112))
         reload_button.clicked.connect(self.reload_arp)
 
         self.arp_progress = ProgressStrip(COLORS["cyan"])
         card.body.addWidget(self.arp_progress)
 
         self.arp_table = DataTable([
-            ("آدرس IP", 158), ("MAC", 175), ("سازنده", 175), ("کارت شبکه", 0), ("وضعیت", 130),
+            (tr('آدرس IP'), 158), ("MAC", 175), (tr('سازنده'), 175), (tr('کارت شبکه'), 0), (tr('وضعیت'), 130),
         ], accent=COLORS["cyan"])
         self.arp_table.setMinimumHeight(330)
         card.body.addWidget(self.arp_table, 1)
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        delete_button = ghost_button("حذف ورودی انتخاب‌شده", icon="trash", width=184)
-        flush_button = danger_button("پاک‌کردن کل جدول ARP", icon="trash", width=196)
+        delete_button = ghost_button(tr('حذف ورودی انتخاب‌شده'), icon="trash", width=184)
+        flush_button = danger_button(tr('پاک‌کردن کل جدول ARP'), icon="trash", width=196)
         delete_button.clicked.connect(self._delete_arp)
         flush_button.clicked.connect(self._flush_arp)
         actions.addStretch(1)
@@ -225,16 +225,15 @@ class RoutingPage(QWidget):
     def _delete_arp(self):
         entry = self.arp_table.selected_payload()
         if not entry:
-            toast(self, "اول یک ورودی را انتخاب کنید.", "warn")
+            toast(self, tr('اول یک ورودی را انتخاب کنید.'), "warn")
             return
         run_task(self, nk_routing.delete_arp, entry["ip"], on_done=self._on_arp_result,
                  on_error=lambda message: self._on_arp_result((False, message)))
 
     def _flush_arp(self):
-        if not confirm(self, "پاک‌کردن جدول ARP",
-                       "کل جدول ARP پاک شود؟ ویندوز بلافاصله دوباره آن را می‌سازد؛ "
-                       "این کار برای رفع تداخل IP در شبکه‌ی محلی مفید است.",
-                       confirm_text="پاک کن"):
+        if not confirm(self, tr('پاک‌کردن جدول ARP'),
+                       tr('کل جدول ARP پاک شود؟ ویندوز بلافاصله دوباره آن را می‌سازد؛ این کار برای رفع تداخل IP در شبکه‌ی محلی مفید است.'),
+                       confirm_text=tr('پاک کن')):
             return
         run_task(self, nk_routing.flush_arp, on_done=self._on_arp_result,
                  on_error=lambda message: self._on_arp_result((False, message)))
@@ -247,7 +246,7 @@ class RoutingPage(QWidget):
 
 def _arp_state(state):
     return {
-        "Reachable": "در دسترس", "Stale": "کهنه", "Permanent": "دائمی",
-        "Incomplete": "ناقص", "Delay": "تاخیر", "Probe": "در حال بررسی",
-        "Unreachable": "خارج از دسترس", "dynamic": "پویا", "static": "ثابت",
+        "Reachable": tr('در دسترس'), "Stale": tr('کهنه'), "Permanent": tr('دائمی'),
+        "Incomplete": tr('ناقص'), "Delay": tr('تاخیر'), "Probe": tr('در حال بررسی'),
+        "Unreachable": tr('خارج از دسترس'), "dynamic": tr('پویا'), "static": tr('ثابت'),
     }.get(str(state), str(state) or "—")

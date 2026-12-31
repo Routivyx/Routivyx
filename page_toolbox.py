@@ -7,6 +7,8 @@
 دستورهای آماده‌ی کتابخانه‌ی ترمینال.
 """
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QFont
@@ -31,7 +33,7 @@ class ToolCard(QFrame):
     def __init__(self, page, parent=None):
         super().__init__(parent)
         self._page_id = page["id"]
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         accent = COLORS[page["color"]]
         self.setObjectName("toolCard")
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -79,7 +81,7 @@ class ToolboxPage(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self._tag = None
 
         root = QVBoxLayout(self)
@@ -87,21 +89,21 @@ class ToolboxPage(QWidget):
         root.setSpacing(10)
 
         self.header = PageHeader(
-            "جعبه‌ابزار", "هر کاری که با شبکه می‌شود کرد — یکجا و قابل جست‌وجو",
+            tr('جعبه‌ابزار'), tr('هر کاری که با شبکه می‌شود کرد — یکجا و قابل جست‌وجو'),
             icon="tools", accent=COLORS["warning"])
-        self.search = SearchBox("نام ابزار یا کاری که می‌خواهید بکنید…", COLORS["warning"], width=300)
+        self.search = SearchBox(tr('نام ابزار یا کاری که می‌خواهید بکنید…'), COLORS["warning"], width=300)
         self.search.changed.connect(self._refresh)
         self.header.add_action(self.search)
         root.addWidget(self.header)
 
-        self.tabs = SegmentedTabs(["همه", "گیمر", "برنامه‌نویس", "شبکه‌کار"], accent=COLORS["warning"])
+        self.tabs = SegmentedTabs([tr('همه'), tr('گیمر'), tr('برنامه‌نویس'), tr('شبکه‌کار')], accent=COLORS["warning"])
         self.tabs.changed.connect(self._on_tag)
         root.addWidget(self.tabs)
 
         body, layout = kit.page_body()
         self._layout = layout
 
-        self.grid_card = SectionCard("ابزارهای برنامه", "grid", accent=COLORS["warning"])
+        self.grid_card = SectionCard(tr('ابزارهای برنامه'), "grid", accent=COLORS["warning"])
         self.grid_host = QWidget()
         self.grid_host.setStyleSheet("background: transparent;")
         self.grid = QGridLayout(self.grid_host)
@@ -109,16 +111,16 @@ class ToolboxPage(QWidget):
         self.grid.setSpacing(10)
         self.grid_card.body.addWidget(self.grid_host)
 
-        self.empty = EmptyState("چیزی پیدا نشد",
-                                 "با کلمه‌ی دیگری جست‌وجو کنید — مثلاً «پورت»، «MTR» یا «firewall».",
+        self.empty = EmptyState(tr('چیزی پیدا نشد'),
+                                 tr('با کلمه‌ی دیگری جست‌وجو کنید — مثلاً «پورت»، «MTR» یا «firewall».'),
                                  icon="search")
         self.empty.hide()
         self.grid_card.body.addWidget(self.empty)
         layout.addWidget(self.grid_card)
 
         self.cmd_card = SectionCard(
-            "دستورهای آماده", "terminal", accent=COLORS["cyan"],
-            subtitle="از کتابخانه‌ی دستورها — با کلیک، صفحه‌ی ترمینال با همان دستور باز می‌شود")
+            tr('دستورهای آماده'), "terminal", accent=COLORS["cyan"],
+            subtitle=tr('از کتابخانه‌ی دستورها — با کلیک، صفحه‌ی ترمینال با همان دستور باز می‌شود'))
         self.cmd_host = QWidget()
         self.cmd_host.setStyleSheet("background: transparent;")
         self.cmd_grid = QGridLayout(self.cmd_host)
@@ -148,7 +150,7 @@ class ToolboxPage(QWidget):
             self.grid.setColumnStretch(column, 1)
         self.grid_host.setVisible(bool(pages))
         self.empty.setVisible(not pages)
-        self.grid_card.set_subtitle(f"{len(pages)} ابزار" + (f" برای «{query}»" if query else ""))
+        self.grid_card.set_subtitle(tr('{} ابزار').format(len(pages)) + (tr(' برای «{}»').format(query) if query else ""))
 
         matches = nk_commands.search(query)[:12] if query else nk_commands.COMMANDS[:12]
         _clear_grid(self.cmd_grid)
@@ -170,7 +172,7 @@ class _CommandChip(QFrame):
     def __init__(self, command, parent=None):
         super().__init__(parent)
         self._command_id = command["id"]
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setObjectName("cmdChip")
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.setToolTip(command["desc"])

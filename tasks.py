@@ -14,6 +14,8 @@
 هر تسک در `_ALIVE` نگه داشته و بعد از پایان از آن حذف می‌شود.
 """
 
+from i18n import tr
+
 import traceback
 
 from PyQt6.QtCore import QObject, QThread, pyqtSignal
@@ -133,11 +135,11 @@ def _friendly_error(exc):
     name = type(exc).__name__
     text = str(exc).strip()
     mapping = {
-        "PermissionError": "دسترسی کافی نیست — برنامه را با دسترسی ادمین اجرا کنید.",
-        "FileNotFoundError": "فایل یا دستور موردنیاز پیدا نشد.",
-        "TimeoutError": "عملیات بیش از حد طول کشید.",
-        "ConnectionError": "ارتباط شبکه برقرار نشد.",
-        "OSError": text or "خطای سیستمی در دسترسی به شبکه.",
+        "PermissionError": tr('دسترسی کافی نیست — برنامه را با دسترسی ادمین اجرا کنید.'),
+        "FileNotFoundError": tr('فایل یا دستور موردنیاز پیدا نشد.'),
+        "TimeoutError": tr('عملیات بیش از حد طول کشید.'),
+        "ConnectionError": tr('ارتباط شبکه برقرار نشد.'),
+        "OSError": text or tr('خطای سیستمی در دسترسی به شبکه.'),
     }
     if name in mapping:
         return mapping[name]

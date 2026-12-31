@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی تنظیمات برنامه."""
 
+from i18n import ACTIVE_LANG, tr
+
 import os
 
 from PyQt6.QtWidgets import (
@@ -79,9 +81,11 @@ class SettingsPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         prefs = backend.load_settings()
+        if not os.path.exists(backend.SETTINGS_PATH):
+            prefs["language"] = ACTIVE_LANG
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4,4,4,4)
-        layout.addWidget(PageHeader("تنظیمات", "تغییرها روی همین دستگاه ذخیره می‌شوند.", "gear"))
+        layout.addWidget(PageHeader(tr('تنظیمات'), tr('تغییرها روی همین دستگاه ذخیره می‌شوند.'), "gear"))
         body = QWidget()
         layout.addWidget(make_scroll_area(body))
         column = QVBoxLayout(body)
@@ -90,8 +94,8 @@ class SettingsPage(QWidget):
         grid = QGridLayout(panel)
         grid.setContentsMargins(18,16,18,18)
         grid.setSpacing(10)
-        grid.addWidget(rlabel("رنگ و ظاهر",14,COLORS["primary_text"],QFont.Weight.Bold),0,0,1,3)
-        for i,(key,name) in enumerate(zip(theme.THEMES,["اقیانوس","زنبق","کهربا","برف","یشم","لیمو"])):
+        grid.addWidget(rlabel(tr('رنگ و ظاهر'),14,COLORS["primary_text"],QFont.Weight.Bold),0,0,1,3)
+        for i,(key,name) in enumerate(zip(theme.THEMES,[tr('اقیانوس'),tr('زنبق'),tr('کهربا'),tr('برف'),tr('یشم'),tr('لیمو')])):
             colors = theme.THEMES[key]
             current = key == theme.ACTIVE_THEME_NAME
             button = QPushButton(("✓   " if current else "●   ")+name)
@@ -122,7 +126,7 @@ class SettingsPage(QWidget):
                 if backend.save_settings(**{key:value}) is None:
                     for chip, v in chips:
                         chip.setChecked(v == prefs.get(key, default))
-                    QMessageBox.warning(self, "خطا", "تنظیمات ذخیره نشد. فایل settings.json را بررسی کنید.")
+                    QMessageBox.warning(self, tr('خطا'), tr('تنظیمات ذخیره نشد. فایل settings.json را بررسی کنید.'))
                     return
                 prefs[key] = value
                 for chip,v in chips:
@@ -135,45 +139,45 @@ class SettingsPage(QWidget):
                 chip.clicked.connect(lambda _,value=v:save(value))
                 row.addWidget(chip)
             rows.addLayout(row)
-        choose("مقیاس پس از اجرای مجدد","ui_scale",[(str(n)+"%",n/100) for n in (80,90,100,110,125)],1)
-        choose("زبان پس از اجرای مجدد","language",[("فارسی","fa"),("English (beta)","en")],"fa")
-        choose("فاصلهٔ سنجش خودکار","auto_seconds",[("۳۰ ثانیه",30),("۱ دقیقه",60),("۵ دقیقه",300)],60)
-        choose("نگهداری آمار اتصال","retention_days",[(f"{n} روز",n) for n in (7,14,30)],7)
+        choose(tr('مقیاس پس از اجرای مجدد'),"ui_scale",[(str(n)+"%",n/100) for n in (80,90,100,110,125)],1)
+        choose(tr('زبان پس از اجرای مجدد'),"language",[(tr('فارسی'),"fa"),("English","en")],"fa")
+        choose(tr('فاصلهٔ سنجش خودکار'),"auto_seconds",[(tr('۳۰ ثانیه'),30),(tr('۱ دقیقه'),60),(tr('۵ دقیقه'),300)],60)
+        choose(tr('نگهداری آمار اتصال'),"retention_days",[(tr('{} روز').format(n),n) for n in (7,14,30)],7)
         column.addWidget(options)
         def toggle(title,key,default):
             def save(checked):
                 if backend.save_settings(**{key:checked}) is None:
                     section = general if title in general.toggles else network
                     section.toggles[title].setChecked(not checked)
-                    QMessageBox.warning(self, "خطا", "تنظیمات ذخیره نشد. فایل settings.json را بررسی کنید.")
+                    QMessageBox.warning(self, tr('خطا'), tr('تنظیمات ذخیره نشد. فایل settings.json را بررسی کنید.'))
             return title, prefs.get(key, default), save
         def startup(on):
             if (backend.add_to_startup if on else backend.remove_from_startup)():
                 backend.save_settings(auto_launch=on)
             else:
-                general.toggles["اجرا با ویندوز"].setChecked(not on)
-                QMessageBox.warning(self,"خطا","تنظیم اجرای خودکار ذخیره نشد.")
-        general = SettingsSection("gear","رفتار برنامه",[
-            ("اجرا با ویندوز",prefs.get("auto_launch",False),startup),
-            toggle("ادامه در پس‌زمینه پس از بستن","system_tray",True),
-            toggle("درخواست دسترسی مدیر هنگام اجرا","always_run_as_admin",False),
-            toggle("میان‌برهای سراسری پس از اجرای مجدد","hotkeys",True)])
-        network = SettingsSection("server","شبکه و اعلان‌ها",[
-            ("انتخاب خودکار DNS",AUTO_ENGINE.enabled,AUTO_ENGINE.set_enabled),
-            toggle("اعلان‌های سیستم","notifications",True),
-            toggle("هشدار افت کیفیت","quality_warning",True),
-            toggle("دریافت IP عمومی در تب کارت شبکه","lookup_public",False),
-            toggle("ذخیرهٔ تاریخچهٔ پینگ","record_stats",True)])
-        AUTO_ENGINE.enabled_changed.connect(network.toggles["انتخاب خودکار DNS"].setChecked)
+                general.toggles[tr('اجرا با ویندوز')].setChecked(not on)
+                QMessageBox.warning(self,tr('خطا'),tr('تنظیم اجرای خودکار ذخیره نشد.'))
+        general = SettingsSection("gear",tr('رفتار برنامه'),[
+            (tr('اجرا با ویندوز'),prefs.get("auto_launch",False),startup),
+            toggle(tr('ادامه در پس‌زمینه پس از بستن'),"system_tray",True),
+            toggle(tr('درخواست دسترسی مدیر هنگام اجرا'),"always_run_as_admin",False),
+            toggle(tr('میان‌برهای سراسری پس از اجرای مجدد'),"hotkeys",True)])
+        network = SettingsSection("server",tr('شبکه و اعلان‌ها'),[
+            (tr('انتخاب خودکار DNS'),AUTO_ENGINE.enabled,AUTO_ENGINE.set_enabled),
+            toggle(tr('اعلان‌های سیستم'),"notifications",True),
+            toggle(tr('هشدار افت کیفیت'),"quality_warning",True),
+            toggle(tr('دریافت IP عمومی در تب کارت شبکه'),"lookup_public",False),
+            toggle(tr('ذخیرهٔ تاریخچهٔ پینگ'),"record_stats",True)])
+        AUTO_ENGINE.enabled_changed.connect(network.toggles[tr('انتخاب خودکار DNS')].setChecked)
         column.addWidget(ResponsiveRow([(general,1),(network,1)],breakpoint_width=710,spacing=12))
         actions = QHBoxLayout()
-        folder = ghost_button("پوشهٔ داده‌ها")
+        folder = ghost_button(tr('پوشهٔ داده‌ها'))
         folder.clicked.connect(lambda:os.startfile(backend.app_data_dir()))
         actions.addWidget(folder)
-        self.undo = ghost_button("بازیابی DNS قبلی",icon="history")
+        self.undo = ghost_button(tr('بازیابی DNS قبلی'),icon="history")
         self.undo.clicked.connect(self.restore)
         actions.addWidget(self.undo)
-        reset = ghost_button("بازنشانی تنظیمات")
+        reset = ghost_button(tr('بازنشانی تنظیمات'))
         reset.clicked.connect(self.reset)
         actions.addWidget(reset)
         actions.addStretch()
@@ -187,10 +191,10 @@ class SettingsPage(QWidget):
         adapter = backend.get_default_adapter()
         previous = backend.previous_dns(adapter)
         if not isinstance(previous,list):
-            QMessageBox.information(self,"بازیابی","هنوز نسخهٔ پشتیبان برای این کارت ثبت نشده است.")
+            QMessageBox.information(self,tr('بازیابی'),tr('هنوز نسخهٔ پشتیبان برای این کارت ثبت نشده است.'))
             return
         target = "  •  ".join(previous) or "DHCP"
-        if QMessageBox.question(self,"بازیابی",f"{adapter}\n{target}\nانتخاب خودکار خاموش و این تنظیم اعمال شود؟") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,tr('بازیابی'),tr('{}\n{}\nانتخاب خودکار خاموش و این تنظیم اعمال شود؟').format(adapter, target)) != QMessageBox.StandardButton.Yes:
             return
         AUTO_ENGINE.set_enabled(False)
         self.undo.setEnabled(False)
@@ -202,10 +206,10 @@ class SettingsPage(QWidget):
         self.undo.setEnabled(True)
         CONNECTION_MONITOR.check()
         ok,msg=result
-        QMessageBox.information(self,"بازیابی","DNS بازیابی شد." if ok else msg)
+        QMessageBox.information(self,tr('بازیابی'),tr('DNS بازیابی شد.') if ok else msg)
 
     def reset(self):
-        if QMessageBox.question(self,"بازنشانی","تنظیمات پیش‌فرض شوند؟ سرورهای سفارشی و آمار حفظ می‌شوند.") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,tr('بازنشانی'),tr('تنظیمات پیش‌فرض شوند؟ سرورهای سفارشی و آمار حفظ می‌شوند.')) == QMessageBox.StandardButton.Yes:
             AUTO_ENGINE.set_enabled(False)
             AUTO_ENGINE.set_category("all")
             backend.remove_from_startup()

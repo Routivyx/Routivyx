@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """همه‌ی QThread workerهای پس‌زمینه (پینگ، تریس‌روت، DNS lookup، اعمال/قطع DNS و...)."""
 
+from i18n import tr
+
 from PyQt6.QtCore import (
     QThread, pyqtSignal
 )
@@ -168,13 +170,13 @@ class DNSApplyWorker(DNSChangeWorker):
         GLOBAL_SIGNALS.connecting_started.emit(self.dns_item.get("name", "DNS"))
         try:
             if not self.target_is_active():
-                self.finished_apply.emit(False, "کارت شبکه تغییر کرده یا فعال نیست. دوباره انتخاب کنید.", self.dns_item)
+                self.finished_apply.emit(False, tr('کارت شبکه تغییر کرده یا فعال نیست. دوباره انتخاب کنید.'), self.dns_item)
                 GLOBAL_SIGNALS.connecting_finished.emit(False, self.dns_item.get("name", "DNS"))
                 return
             ok, err = backend.set_dns(self.dns_item.get("primary"), self.dns_item.get("secondary"), adapter=self.target_adapter)
         except Exception as exc:
             backend.log_and_report_error(exc, context="apply_dns")
-            ok, err = False, "تغییر DNS کامل نشد. وضعیت کارت شبکه را بررسی کنید."
+            ok, err = False, tr('تغییر DNS کامل نشد. وضعیت کارت شبکه را بررسی کنید.')
         GLOBAL_SIGNALS.connecting_finished.emit(ok, self.dns_item.get("name", "DNS"))
         self.finished_apply.emit(ok, err, self.dns_item)
 
@@ -210,7 +212,7 @@ class ResolverAnalysisWorker(Worker):
             current = ips[0] if ips else None
             extra = {}
             if current and not any(backend.DNS_CATALOG[k]["primary"] == current for k in self.keys):
-                extra["_current"] = dict(name="DNS فعلی", primary=current)
+                extra["_current"] = dict(name=tr('DNS فعلی'), primary=current)
             rows = measure(self.keys, timeout=.9, progress=self.progress.emit,
                            extra=extra, domains=PROBES.get(self.category, DOMAINS),
                            should_stop=self.isInterruptionRequested)

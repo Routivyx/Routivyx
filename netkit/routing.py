@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """جدول مسیریابی و جدول ARP (همسایه‌های لایه‌ی ۲)."""
 
+from i18n import tr
+
 import ipaddress
 import re
 
@@ -64,7 +66,7 @@ def add_route(destination, mask, gateway, metric=1, persistent=True, interface_i
         if gateway:
             ipaddress.IPv4Address(gateway)
     except Exception:
-        return False, "مقصد، ماسک یا gateway معتبر نیست."
+        return False, tr('مقصد، ماسک یا gateway معتبر نیست.')
     cmd = "route "
     if persistent:
         cmd += "-p "
@@ -73,8 +75,8 @@ def add_route(destination, mask, gateway, metric=1, persistent=True, interface_i
         cmd += f" if {int(interface_index)}"
     code, out = run(cmd, timeout=20)
     if code == 0 and "failed" not in out.lower():
-        return True, "مسیر اضافه شد."
-    return False, out.strip() or "افزودن مسیر ناموفق بود (دسترسی ادمین لازم است)."
+        return True, tr('مسیر اضافه شد.')
+    return False, out.strip() or tr('افزودن مسیر ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def delete_route(destination, mask=None, gateway=None):
@@ -85,8 +87,8 @@ def delete_route(destination, mask=None, gateway=None):
         cmd += f" {gateway}"
     code, out = run(cmd, timeout=20)
     if code == 0 and "failed" not in out.lower():
-        return True, "مسیر حذف شد."
-    return False, out.strip() or "حذف مسیر ناموفق بود."
+        return True, tr('مسیر حذف شد.')
+    return False, out.strip() or tr('حذف مسیر ناموفق بود.')
 
 
 def route_print():
@@ -152,18 +154,18 @@ def flush_arp():
     code, out = run("arp -d *", timeout=20)
     if code != 0:
         code, out = run_ps("Remove-NetNeighbor -AddressFamily IPv4 -Confirm:$false", timeout=20)
-    return code == 0, out.strip() or "جدول ARP پاک شد."
+    return code == 0, out.strip() or tr('جدول ARP پاک شد.')
 
 
 def delete_arp(ip):
     code, out = run(f"arp -d {ip}", timeout=15)
-    return code == 0, out.strip() or "ورودی ARP حذف شد."
+    return code == 0, out.strip() or tr('ورودی ARP حذف شد.')
 
 
 def add_static_arp(ip, mac, interface_index):
     mac_dash = mac.replace(":", "-").upper()
     code, out = run(f"netsh interface ipv4 add neighbors {interface_index} {ip} {mac_dash}", timeout=15)
-    return code == 0, out.strip() or "ورودی ثابت ARP اضافه شد."
+    return code == 0, out.strip() or tr('ورودی ثابت ARP اضافه شد.')
 
 
 # ---------------------------------------------------------------------------

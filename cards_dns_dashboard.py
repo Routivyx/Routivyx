@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """کارت‌های مرتبط با DNS در داشبورد: DNSCard، AddDNSCard، منتخب‌ها، ویرایش شورتکات، QuickShortcutCard."""
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import (
     QSizePolicy, QDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QVBoxLayout, QWidget
 )
@@ -16,7 +18,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 import ui_utils
 from ui_utils import add_shadow, animate_number_text, ltr_label, pick_font, qc, right_hug, rlabel, style_combobox, StyledComboBox
 from widgets_basic import AvatarBadge, Icon, SparklineWidget
@@ -109,7 +111,7 @@ class DNSCard(QFrame):
         QTimer.singleShot(60 + hash(self.dns.get("name", "")) % 350, self.refresh_ping)
 
         self.btn = PillButton(
-            "متصل ✓" if self.active else "اتصال",
+            tr('متصل ✓') if self.active else tr('اتصال'),
             COLORS["accent_soft"] if self.active else COLORS["card_background"],
             COLORS["accent_border"] if self.active else COLORS["border"],
             COLORS["primary_lime"] if self.active else COLORS["primary_text"],
@@ -127,7 +129,7 @@ class DNSCard(QFrame):
         self.connected.emit(self.dns)
 
     def refresh_ping(self):
-        self.qv.setText("در حال سنجش")
+        self.qv.setText(tr('در حال سنجش'))
         self.qv.setStyleSheet(f"color: {COLORS['secondary_text']}; font-size: 10px;")
         self._ping_worker = PingWorker(self.dns.get("primary", "1.1.1.1"))
         self._ping_worker.finished_ping.connect(self._on_ping_result)
@@ -136,12 +138,12 @@ class DNSCard(QFrame):
     def _on_ping_result(self, value):
         if value is None:
             self.pv.setText("— ms")
-            self.qv.setText("بی‌پاسخ")
+            self.qv.setText(tr('بی‌پاسخ'))
             self.qv.setStyleSheet(f"color: {COLORS['danger']}; font-size: 10px;")
             return
-        quality = "عالی" if value < 30 else ("متوسط" if value < 80 else "ضعیف")
-        color = COLORS["primary_lime"] if quality == "عالی" else (
-            COLORS["warning"] if quality == "متوسط" else COLORS["danger"])
+        quality = tr('عالی') if value < 30 else (tr('متوسط') if value < 80 else tr('ضعیف'))
+        color = COLORS["primary_lime"] if quality == tr('عالی') else (
+            COLORS["warning"] if quality == tr('متوسط') else COLORS["danger"])
         self.qv.setText(quality)
         self.qv.setStyleSheet(f"color: {color}; font-size: 10px;")
         animate_number_text(self.pv, value, " ms")
@@ -157,7 +159,7 @@ class DNSCard(QFrame):
         if hasattr(self, "star"):
             self.star.filled = active
             self.star.set_color(COLORS["warning"] if active else COLORS["muted_text"])
-        self.btn.setText("متصل ✓" if active else "اتصال")
+        self.btn.setText(tr('متصل ✓') if active else tr('اتصال'))
         self.btn.setStyleSheet(f"""
             QPushButton {{
                 background-color: {COLORS['accent_soft'] if active else COLORS['card_background']};
@@ -242,10 +244,10 @@ class FavoriteDNSSection(QFrame):
         header.addWidget(self.count_lbl)
         self.refresh_all_btn = IconButton("refresh", size=30, color=COLORS["secondary_text"],
                                            hover_bg=COLORS["hover_subtle"])
-        self.refresh_all_btn.setToolTip("بروزرسانی پینگ همه")
+        self.refresh_all_btn.setToolTip(tr('بروزرسانی پینگ همه'))
         self.refresh_all_btn.clicked.connect(self._refresh_all_pings)
         header.addWidget(self.refresh_all_btn)
-        manage = PillButton("مدیریت", COLORS["hover_subtle"], COLORS["border"],
+        manage = PillButton(tr('مدیریت'), COLORS["hover_subtle"], COLORS["border"],
                              COLORS["secondary_text"], COLORS["card_background_elevated"], w=92, h=30, icon="manage")
         manage.clicked.connect(self.manage_requested)
         header.addWidget(manage)
@@ -258,8 +260,8 @@ class FavoriteDNSSection(QFrame):
                                      hover_bg=COLORS["accent_soft"])
         self.btn_left = IconButton("chevron_left", size=32, color=COLORS["secondary_text"],
                                     hover_bg=COLORS["accent_soft"])
-        self.btn_right.setToolTip("موارد قبلی")
-        self.btn_left.setToolTip("موارد بعدی")
+        self.btn_right.setToolTip(tr('موارد قبلی'))
+        self.btn_left.setToolTip(tr('موارد بعدی'))
 
         self.viewport = QWidget()
         self.viewport.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
@@ -359,7 +361,7 @@ class FavoriteDNSSection(QFrame):
         self.btn_right.setEnabled(self.start_index > 0)
         self.btn_left.setEnabled(self.start_index < self._max_start())
         total_dns = len(self.slots) - 1
-        self.count_lbl.setText(f"{total_dns} سرور منتخب")
+        self.count_lbl.setText(tr('{} سرور منتخب').format(total_dns))
 
     def _update_active_states(self, *args):
         """فقط هایلایتِ فعال/غیرفعالِ کارت‌های موجود را با DNS متصلِ فعلی هماهنگ
@@ -385,8 +387,8 @@ class FavoriteDNSSection(QFrame):
             GLOBAL_SIGNALS.dns_connected.emit(dns)
         else:
             DNS_SERVICE.state = "connected" if DNS_SERVICE.connected_name else "disconnected"
-            QMessageBox.warning(self, "خطا در اتصال DNS",
-                                 err or "اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.")
+            QMessageBox.warning(self, tr('خطا در اتصال DNS'),
+                                 err or tr('اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.'))
         self._update_active_states()
         if ok:
             self.dns_selected.emit(dns)
@@ -421,9 +423,9 @@ class ShortcutEditDialog(QDialog):
         lay.setContentsMargins(22, 20, 22, 20)
         lay.setSpacing(14)
 
-        title = rlabel("تنظیم شورتکات‌های سراسری", 14, COLORS["primary_text"], QFont.Weight.Bold)
+        title = rlabel(tr('تنظیم شورتکات‌های سراسری'), 14, COLORS["primary_text"], QFont.Weight.Bold)
         lay.addLayout(right_hug(title))
-        desc = rlabel("هر شورتکات را در هر جای ویندوز فشار دهید تا فوراً به همان DNS وصل شوید.",
+        desc = rlabel(tr('هر شورتکات را در هر جای ویندوز فشار دهید تا فوراً به همان DNS وصل شوید.'),
                       10, COLORS["muted_text"], wrap=True)
         lay.addWidget(desc)
 
@@ -435,9 +437,9 @@ class ShortcutEditDialog(QDialog):
             row.setSpacing(4)
             row.addLayout(right_hug(ltr_label(combo_label, 10, COLORS["cyan"], QFont.Weight.DemiBold, family="Consolas")))
             box = StyledComboBox()
-            box.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+            box.setLayoutDirection(ui_direction())
             style_combobox(box, COLORS["cyan"], height=36)
-            box.addItem("(غیرفعال)", None)
+            box.addItem(tr('(غیرفعال)'), None)
             current_key = settings.get(f"shortcut_{i}")
             select_idx = 0
             for j, item in enumerate(catalog_items, start=1):
@@ -450,11 +452,11 @@ class ShortcutEditDialog(QDialog):
             self.combos.append(box)
 
         lay.addStretch()
-        save_btn = PillButton("ذخیره و فعال‌سازی", COLORS["primary_lime"], COLORS["primary_lime"],
+        save_btn = PillButton(tr('ذخیره و فعال‌سازی'), COLORS["primary_lime"], COLORS["primary_lime"],
                                COLORS["accent_text_on"], COLORS["lime_dark"], h=38)
         save_btn.clicked.connect(self._save)
         lay.addWidget(save_btn)
-        cancel_btn = PillButton("انصراف", COLORS["hover_subtle"], COLORS["border"],
+        cancel_btn = PillButton(tr('انصراف'), COLORS["hover_subtle"], COLORS["border"],
                                  COLORS["secondary_text"], COLORS["card_background_elevated"], h=34)
         cancel_btn.clicked.connect(self.reject)
         lay.addWidget(cancel_btn)
@@ -489,7 +491,7 @@ class QuickShortcutCard(QFrame):
         self.rows_lay = QVBoxLayout()
         self.rows_lay.setSpacing(8)
         outer.addLayout(self.rows_lay, 1)
-        self.edit_btn = PillButton("تنظیم شورتکات‌ها", COLORS["hover_subtle"], COLORS["border"],
+        self.edit_btn = PillButton(tr('تنظیم شورتکات‌ها'), COLORS["hover_subtle"], COLORS["border"],
                                     COLORS["primary_text"], COLORS["card_background_elevated"], h=34, icon="key")
         self.edit_btn.clicked.connect(self._open_editor)
         outer.addWidget(self.edit_btn)

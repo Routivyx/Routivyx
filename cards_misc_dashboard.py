@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """کارت‌های دیگر داشبورد: پینگ بازی‌ها (GamePingCard) و انتخاب خودکار DNS (AutoModeCard)."""
 
+from i18n import tr
+
 from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout
 )
@@ -14,7 +16,7 @@ from PyQt6.QtGui import (
     QColor, QFont
 )
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import animate_number_text, ltr_label, pick_font, qc, rlabel
 from widgets_basic import Icon, NeuralOrbWidget, ToggleSwitch
 from workers import ScanWorker
@@ -47,7 +49,7 @@ class GamePingCard(QFrame):
         title.setStyleSheet(f"color: {COLORS['primary_text']}; font-size: 13.5px; font-weight: 700; background: transparent;")
         header.addWidget(title)
         header.addStretch()
-        self.retest_btn = PillButton("تست مجدد", COLORS["hover_subtle"], COLORS["border"],
+        self.retest_btn = PillButton(tr('تست مجدد'), COLORS["hover_subtle"], COLORS["border"],
                                       COLORS["secondary_text"], COLORS["card_background_elevated"], w=96, h=28, icon="refresh")
         header.addWidget(self.retest_btn)
         outer.addLayout(header)
@@ -65,7 +67,7 @@ class GamePingCard(QFrame):
                 sep.setStyleSheet(f"background-color: {COLORS['border']}; border: none;")
                 rows.addWidget(sep)
         outer.addLayout(rows, 1)
-        self.view_all_btn = PillButton("مشاهده لیست کامل بازی‌ها", COLORS["hover_subtle"], COLORS["border"],
+        self.view_all_btn = PillButton(tr('مشاهده لیست کامل بازی‌ها'), COLORS["hover_subtle"], COLORS["border"],
                                         COLORS["primary_text"], COLORS["card_background_elevated"], h=34)
         outer.addWidget(self.view_all_btn)
 
@@ -116,12 +118,12 @@ class GamePingCard(QFrame):
             if val is None:
                 g["ping"] = None
                 pv.setText("— ms")
-                qv.setText("بی‌پاسخ")
+                qv.setText(tr('بی‌پاسخ'))
                 qv.setStyleSheet(f"color: {COLORS['danger']}; font-size: 10px;")
                 continue
             g["ping"] = val
-            q = "عالی" if val < 70 else ("متوسط" if val < 100 else "ضعیف")
-            color = COLORS["success"] if q == "عالی" else (COLORS["warning"] if q == "متوسط" else COLORS["danger"])
+            q = tr('عالی') if val < 70 else (tr('متوسط') if val < 100 else tr('ضعیف'))
+            color = COLORS["success"] if q == tr('عالی') else (COLORS["warning"] if q == tr('متوسط') else COLORS["danger"])
             qv.setText(q)
             qv.setStyleSheet(f"""
                 color: {color}; font-size: 9.5px; font-weight: 700;
@@ -142,7 +144,7 @@ class AutoModeCard(QFrame):
         header = QHBoxLayout()
         header.setSpacing(8)
         header.addWidget(Icon("brain", 16, COLORS["primary_lime"]))
-        title = rlabel("انتخاب خودکار DNS", 13, COLORS["primary_text"], QFont.Weight.DemiBold)
+        title = rlabel(tr('انتخاب خودکار DNS'), 13, COLORS["primary_text"], QFont.Weight.DemiBold)
         title.setStyleSheet(f"color: {COLORS['primary_text']}; font-size: 13.5px; font-weight: 700; background: transparent;")
         header.addWidget(title)
         header.addStretch()
@@ -159,7 +161,7 @@ class AutoModeCard(QFrame):
         info = QVBoxLayout()
         info.setSpacing(6)
         self.status_lbl = QLabel(
-            "حالت هوشمند فعال است، در حال تحلیل..." if AUTO_ENGINE.enabled else "پایش خودکار غیرفعال است")
+            tr('حالت هوشمند فعال است، در حال تحلیل...') if AUTO_ENGINE.enabled else tr('پایش خودکار غیرفعال است'))
         self.status_lbl.setWordWrap(True)
         self.status_lbl.setStyleSheet(f"color: {COLORS['secondary_text']}; font-size: 11px; background: transparent;")
         self.status_lbl.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
@@ -199,7 +201,7 @@ class AutoModeCard(QFrame):
         body.addLayout(info, 1)
         outer.addLayout(body, 1)
 
-        self.manual_btn = PillButton("مدیریت کامل", COLORS["hover_subtle"], COLORS["border"],
+        self.manual_btn = PillButton(tr('مدیریت کامل'), COLORS["hover_subtle"], COLORS["border"],
                                       COLORS["primary_text"], COLORS["accent_soft"], h=34, icon="gear")
         outer.addWidget(self.manual_btn)
         self.view_all_btn = self.manual_btn
@@ -214,7 +216,7 @@ class AutoModeCard(QFrame):
         AUTO_ENGINE.enabled_changed.connect(self.toggle.setChecked)
 
     def switching(self,name):
-        self.status_lbl.setText(f"در حال تغییر به {name}…")
+        self.status_lbl.setText(tr('در حال تغییر به {}…').format(name))
 
     def switched(self,ok,name,msg):
         self.status_lbl.setText(msg)

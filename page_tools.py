@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی ابزارهای شبکه (ping/traceroute/lookup/flush و ...)."""
 
+from i18n import tr
+
 import ipaddress
 
 from PyQt6.QtWidgets import (
@@ -18,7 +20,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import ltr_label, make_scroll_area, qc, right_hug, rlabel
 from widgets_basic import AvatarBadge, FlowLayout, Icon
 from workers import CurrentDNSWorker, DNSBenchmarkWorker, DNSLookupWorker, FlushDNSWorker, IPInfoWorker, PingWorker, PublicIPWorker, TraceRouteWorker
@@ -143,7 +145,7 @@ class NetworkToolsPage(QWidget):
         outer_root.setContentsMargins(4, 4, 4, 4)
         outer_root.setSpacing(14)
         outer_root.addLayout(SimplePageHeader(
-            "ابزارهای شبکه و DNS", "مجموعه‌ای از ابزارهای واقعی برای عیب‌یابی شبکه و DNS"))
+            tr('ابزارهای شبکه و DNS'), tr('مجموعه‌ای از ابزارهای واقعی برای عیب‌یابی شبکه و DNS')))
 
         content = QWidget()
         flow = FlowLayout(content, margin=2, hspacing=14, vspacing=14)
@@ -156,17 +158,17 @@ class NetworkToolsPage(QWidget):
 
     # ---- DNS فعلی سیستم ----
     def _build_current_dns_card(self):
-        card = ToolCard("server", "\u200fDNS فعلی سیستم", "آی‌پی‌های DNS تنظیم‌شده روی آداپتور فعال", accent=COLORS["cyan"],
-                         help_text="نشان می‌دهد همین حالا چه DNSهایی روی کارت‌شبکه‌ی فعال شما ست شده‌اند.\nبرای مطمئن‌شدن از اینکه تغییر DNS واقعاً اعمال شده کاربردی است.")
+        card = ToolCard("server", tr('\u200fDNS فعلی سیستم'), tr('آی‌پی‌های DNS تنظیم‌شده روی آداپتور فعال'), accent=COLORS["cyan"],
+                         help_text=tr('نشان می‌دهد همین حالا چه DNSهایی روی کارت‌شبکه‌ی فعال شما ست شده‌اند.\nبرای مطمئن‌شدن از اینکه تغییر DNS واقعاً اعمال شده کاربردی است.'))
         self._cur_dns_box = tool_result_label(COLORS["cyan"])
-        self._cur_dns_box.setText("در حال خواندن...")
+        self._cur_dns_box.setText(tr('در حال خواندن...'))
         card.outer.addWidget(self._cur_dns_box)
         row = QHBoxLayout()
         row.setSpacing(8)
-        refresh_btn = PillButton("بروزرسانی", COLORS["hover_subtle"], COLORS["border"],
+        refresh_btn = PillButton(tr('بروزرسانی'), COLORS["hover_subtle"], COLORS["border"],
                                   COLORS["cyan"], COLORS["card_background_elevated"], h=32, icon="refresh")
         refresh_btn.clicked.connect(self._refresh_current_dns)
-        copy_btn = PillButton("کپی", COLORS["hover_subtle"], COLORS["border"],
+        copy_btn = PillButton(tr('کپی'), COLORS["hover_subtle"], COLORS["border"],
                               COLORS["primary_text"], COLORS["card_background_elevated"], w=84, h=32, icon="copy")
         self._dns_copy = copy_btn
         self._dns_copy.setEnabled(False)
@@ -183,7 +185,7 @@ class NetworkToolsPage(QWidget):
         return card
 
     def _refresh_current_dns(self):
-        self._cur_dns_box.setText("در حال خواندن...")
+        self._cur_dns_box.setText(tr('در حال خواندن...'))
         self._dns_copy.setEnabled(False)
         self._cur_dns_worker = CurrentDNSWorker()
         self._cur_dns_worker.finished_dns.connect(self._dns_ready)
@@ -192,23 +194,23 @@ class NetworkToolsPage(QWidget):
     def _dns_ready(self, ips):
         if self.sender() is not None and self.sender() is not self._cur_dns_worker:
             return
-        self._cur_dns_box.setText("\n".join(ips) if ips else "نشانی DNS خوانده نشد. کارت شبکه را بررسی کنید.")
+        self._cur_dns_box.setText("\n".join(ips) if ips else tr('نشانی DNS خوانده نشد. کارت شبکه را بررسی کنید.'))
         self._dns_copy.setEnabled(bool(ips))
 
     # ---- بنچمارک سرعت DNS ----
     def _build_benchmark_card(self):
-        card = ToolCard("bolt", "بنچمارک سرعت DNS", "زمان واقعی resolve یک دامنه توسط DNS فعلی", accent=COLORS["magenta"],
-                         help_text="یک دامنه وارد کنید تا اندازه‌گیری شود DNS فعلی شما چند میلی‌ثانیه طول\nمی‌کشد آن را به IP تبدیل کند. عدد کمتر = DNS سریع‌تر و بازکردن سریع‌تر سایت‌ها.")
-        self._bench_input = tool_input("مثلاً google.com", COLORS["magenta"])
+        card = ToolCard("bolt", tr('بنچمارک سرعت DNS'), tr('زمان واقعی resolve یک دامنه توسط DNS فعلی'), accent=COLORS["magenta"],
+                         help_text=tr('یک دامنه وارد کنید تا اندازه‌گیری شود DNS فعلی شما چند میلی‌ثانیه طول\nمی‌کشد آن را به IP تبدیل کند. عدد کمتر = DNS سریع‌تر و بازکردن سریع‌تر سایت‌ها.'))
+        self._bench_input = tool_input(tr('مثلاً google.com'), COLORS["magenta"])
         self._bench_input.setText("google.com")
         card.outer.addWidget(self._bench_input)
-        self._bench_btn = PillButton("سنجش سرعت", COLORS["hover_subtle"], COLORS["border_hover"],
+        self._bench_btn = PillButton(tr('سنجش سرعت'), COLORS["hover_subtle"], COLORS["border_hover"],
                                      COLORS["magenta"], COLORS["card_background_elevated"], h=34)
         self._bench_btn.clicked.connect(self._do_benchmark)
         self._bench_input.returnPressed.connect(self._do_benchmark)
         card.outer.addWidget(self._bench_btn)
         self._bench_result = tool_result_label(COLORS["magenta"])
-        self._bench_result.setText("آماده")
+        self._bench_result.setText(tr('آماده'))
         card.outer.addWidget(self._bench_result)
         card.outer.addStretch()
         return card
@@ -216,7 +218,7 @@ class NetworkToolsPage(QWidget):
     def _do_benchmark(self):
         host = self._bench_input.text().strip() or "google.com"
         self._bench_btn.setEnabled(False)
-        self._bench_result.setText("در حال سنجش...")
+        self._bench_result.setText(tr('در حال سنجش...'))
         self._bench_worker = DNSBenchmarkWorker(host)
         self._bench_worker.finished_bench.connect(self._on_benchmark_done)
         self._bench_worker.start()
@@ -224,15 +226,15 @@ class NetworkToolsPage(QWidget):
     def _on_benchmark_done(self, avg, ok, total):
         self._bench_btn.setEnabled(True)
         if avg is None:
-            self._bench_result.setText("resolve نشد — دامنه یا اتصال را بررسی کنید.")
+            self._bench_result.setText(tr('resolve نشد — دامنه یا اتصال را بررسی کنید.'))
             return
-        rating = "عالی ✓" if avg < 40 else ("خوب" if avg < 120 else "کند")
-        self._bench_result.setText(f"میانگین: {avg} ms  ({ok}/{total})   وضعیت: {rating}")
+        rating = tr('عالی ✓') if avg < 40 else (tr('خوب') if avg < 120 else tr('کند'))
+        self._bench_result.setText(tr('میانگین: {} ms  ({}/{})   وضعیت: {}').format(avg, ok, total, rating))
 
     # ---- IP من (محلی + عمومی) ----
     def _build_ip_card(self):
-        card = ToolCard("globe", "آدرس IP من", "آدرس محلی و عمومی واقعی این دستگاه", accent=COLORS["cyan"],
-                         help_text="IP محلی: آدرس شما داخل شبکه‌ی خانگی/اداری (برای اتصال دستگاه‌های دیگر به شما).\nIP عمومی: آدرسی که سایت‌ها روی اینترنت شما را با آن می‌شناسند.")
+        card = ToolCard("globe", tr('آدرس IP من'), tr('آدرس محلی و عمومی واقعی این دستگاه'), accent=COLORS["cyan"],
+                         help_text=tr('IP محلی: آدرس شما داخل شبکه‌ی خانگی/اداری (برای اتصال دستگاه‌های دیگر به شما).\nIP عمومی: آدرسی که سایت‌ها روی اینترنت شما را با آن می‌شناسند.'))
         def ip_row(label_text, color):
             wrap = QFrame()
             wrap.setObjectName("ipRow")
@@ -247,16 +249,16 @@ class NetworkToolsPage(QWidget):
             row.setContentsMargins(12, 8, 8, 8)
             row.setSpacing(8)
             row.addLayout(right_hug(rlabel(label_text, 10, COLORS["muted_text"])))
-            lbl = ltr_label("در حال دریافت...", 12, color, QFont.Weight.DemiBold, family="Consolas")
+            lbl = ltr_label(tr('در حال دریافت...'), 12, color, QFont.Weight.DemiBold, family="Consolas")
             row.addWidget(lbl, 1)
             copy_btn = IconButton("copy", 26, COLORS["secondary_text"], hover_bg=qc(color, 26).name(QColor.NameFormat.HexArgb))
-            copy_btn.setToolTip("کپی")
+            copy_btn.setToolTip(tr('کپی'))
             row.addWidget(copy_btn, 0, Qt.AlignmentFlag.AlignVCenter)
             return wrap, lbl, copy_btn
 
-        local_wrap, self.local_ip_lbl, local_copy_btn = ip_row("آدرس محلی", COLORS["primary_text"])
+        local_wrap, self.local_ip_lbl, local_copy_btn = ip_row(tr('آدرس محلی'), COLORS["primary_text"])
         card.outer.addWidget(local_wrap)
-        public_wrap, self.public_ip_lbl, public_copy_btn = ip_row("آدرس عمومی", COLORS["primary_lime"])
+        public_wrap, self.public_ip_lbl, public_copy_btn = ip_row(tr('آدرس عمومی'), COLORS["primary_lime"])
         card.outer.addWidget(public_wrap)
 
         self._copy_local = local_copy_btn
@@ -265,7 +267,7 @@ class NetworkToolsPage(QWidget):
         local_copy_btn.clicked.connect(lambda: self._copy_ip(self.local_ip_lbl, local_copy_btn))
         public_copy_btn.clicked.connect(lambda: self._copy_ip(self.public_ip_lbl, public_copy_btn))
 
-        refresh_btn = PillButton("بروزرسانی", COLORS["hover_subtle"], COLORS["border"],
+        refresh_btn = PillButton(tr('بروزرسانی'), COLORS["hover_subtle"], COLORS["border"],
                                   COLORS["primary_text"], COLORS["card_background_elevated"], h=30, icon="refresh")
         self._ip_refresh = refresh_btn
         refresh_btn.clicked.connect(self._refresh_ip_info)
@@ -273,7 +275,7 @@ class NetworkToolsPage(QWidget):
         card.outer.addStretch()
 
         self._set_ip(self.local_ip_lbl, self._copy_local, backend.get_local_ip())
-        self.public_ip_lbl.setText("برای دریافت، بروزرسانی را بزنید")
+        self.public_ip_lbl.setText(tr('برای دریافت، بروزرسانی را بزنید'))
         return card
 
     @staticmethod
@@ -281,7 +283,7 @@ class NetworkToolsPage(QWidget):
         try:
             address = ipaddress.ip_address(str(value).strip())
         except ValueError:
-            label.setText("نشانی دریافت نشد")
+            label.setText(tr('نشانی دریافت نشد'))
             button.setEnabled(False)
             return
         label.setText(str(address))
@@ -305,7 +307,7 @@ class NetworkToolsPage(QWidget):
         self._set_ip(self.local_ip_lbl, self._copy_local, backend.get_local_ip())
         self._ip_refresh.setEnabled(False)
         self._copy_public.setEnabled(False)
-        self.public_ip_lbl.setText("در حال دریافت...")
+        self.public_ip_lbl.setText(tr('در حال دریافت...'))
         self._pub_ip_worker = PublicIPWorker()
         self._pub_ip_worker.finished_ip.connect(self._public_ready)
         self._pub_ip_worker.start()
@@ -316,36 +318,36 @@ class NetworkToolsPage(QWidget):
 
     # ---- پاکسازی کش DNS ----
     def _build_flush_card(self):
-        card = ToolCard("refresh", "پاکسازی کش DNS", "رفع مشکلات اتصال با خالی‌کردن حافظه‌ی موقت DNS", accent=COLORS["primary_lime"],
-                         help_text="اگر بعد از تغییر DNS هنوز سایت‌های قدیمی/اشتباه باز می‌شوند، این دکمه را بزنید.\nمعادل دستور ipconfig /flushdns که کش DNS ویندوز را پاک می‌کند.")
+        card = ToolCard("refresh", tr('پاکسازی کش DNS'), tr('رفع مشکلات اتصال با خالی‌کردن حافظه‌ی موقت DNS'), accent=COLORS["primary_lime"],
+                         help_text=tr('اگر بعد از تغییر DNS هنوز سایت‌های قدیمی/اشتباه باز می‌شوند، این دکمه را بزنید.\nمعادل دستور ipconfig /flushdns که کش DNS ویندوز را پاک می‌کند.'))
         self.flush_btn = PillButton("Flush DNS", COLORS["accent_soft"], COLORS["accent_border"],
                                      COLORS["primary_lime"], COLORS["card_background_elevated"], h=36)
         self.flush_btn.clicked.connect(self._do_flush)
         card.outer.addWidget(self.flush_btn)
         self.flush_result = tool_result_label(COLORS["primary_lime"])
-        self.flush_result.setText("آماده")
+        self.flush_result.setText(tr('آماده'))
         card.outer.addWidget(self.flush_result)
         card.outer.addStretch()
         return card
 
     def _do_flush(self):
         self.flush_btn.setEnabled(False)
-        self.flush_result.setText("در حال پاکسازی...")
+        self.flush_result.setText(tr('در حال پاکسازی...'))
         self._flush_worker = FlushDNSWorker()
         self._flush_worker.finished_flush.connect(self._on_flush_done)
         self._flush_worker.start()
 
     def _on_flush_done(self, ok, out):
         self.flush_btn.setEnabled(True)
-        self.flush_result.setText("کش DNS با موفقیت پاک شد ✓" if ok else (out or "خطا در پاکسازی؛ دسترسی ادمین لازم است."))
+        self.flush_result.setText(tr('کش DNS با موفقیت پاک شد ✓') if ok else (out or tr('خطا در پاکسازی؛ دسترسی ادمین لازم است.')))
 
     # ---- DNS Lookup ----
     def _build_dns_lookup_card(self):
-        card = ToolCard("search", "DNS Lookup", "یک دامنه را به تمام IPهای واقعی آن تبدیل کنید", accent=COLORS["blue"],
-                         help_text="یک دامنه مثل google.com وارد کنید تا همه‌ی IPهای واقعی که آن دامنه به آن‌ها\nاشاره می‌کند را ببینید. برای بررسی اینکه DNS شما درست کار می‌کند مفید است.")
-        self.dns_lookup_input = tool_input("مثلاً google.com", COLORS["blue"])
+        card = ToolCard("search", "DNS Lookup", tr('یک دامنه را به تمام IPهای واقعی آن تبدیل کنید'), accent=COLORS["blue"],
+                         help_text=tr('یک دامنه مثل google.com وارد کنید تا همه‌ی IPهای واقعی که آن دامنه به آن‌ها\nاشاره می‌کند را ببینید. برای بررسی اینکه DNS شما درست کار می‌کند مفید است.'))
+        self.dns_lookup_input = tool_input(tr('مثلاً google.com'), COLORS["blue"])
         card.outer.addWidget(self.dns_lookup_input)
-        btn = PillButton("جست‌وجو", COLORS["hover_subtle"], COLORS["border_hover"],
+        btn = PillButton(tr('جست‌وجو'), COLORS["hover_subtle"], COLORS["border_hover"],
                           COLORS["cyan"], COLORS["card_background_elevated"], h=34)
         btn.clicked.connect(self._do_dns_lookup)
         self.dns_lookup_input.returnPressed.connect(self._do_dns_lookup)
@@ -358,21 +360,21 @@ class NetworkToolsPage(QWidget):
         host = self.dns_lookup_input.text().strip()
         if not host:
             return
-        self.dns_lookup_result.setText("در حال جست‌وجو...")
+        self.dns_lookup_result.setText(tr('در حال جست‌وجو...'))
         self._dns_lookup_worker = DNSLookupWorker(host)
         self._dns_lookup_worker.finished_lookup.connect(self._on_dns_lookup_done)
         self._dns_lookup_worker.start()
 
     def _on_dns_lookup_done(self, ips):
-        self.dns_lookup_result.setText("\n".join(ips) if ips else "چیزی پیدا نشد یا دامنه معتبر نیست.")
+        self.dns_lookup_result.setText("\n".join(ips) if ips else tr('چیزی پیدا نشد یا دامنه معتبر نیست.'))
 
     # ---- Reverse / IP Lookup ----
     def _build_reverse_lookup_card(self):
-        card = ToolCard("pin", "IP Lookup", "اطلاعات جغرافیایی و ISP یک آی‌پی یا دامنه", accent=COLORS["warning"],
-                         help_text="یک IP یا دامنه وارد کنید تا کشور، شهر و ارائه‌دهنده‌ی اینترنت (ISP) واقعی\nآن را ببینید. مثلاً برای شناسایی محل واقعی یک سرور بازی یا سایت.")
-        self.ip_lookup_input = tool_input("مثلاً 8.8.8.8", COLORS["warning"])
+        card = ToolCard("pin", "IP Lookup", tr('اطلاعات جغرافیایی و ISP یک آی‌پی یا دامنه'), accent=COLORS["warning"],
+                         help_text=tr('یک IP یا دامنه وارد کنید تا کشور، شهر و ارائه‌دهنده‌ی اینترنت (ISP) واقعی\nآن را ببینید. مثلاً برای شناسایی محل واقعی یک سرور بازی یا سایت.'))
+        self.ip_lookup_input = tool_input(tr('مثلاً 8.8.8.8'), COLORS["warning"])
         card.outer.addWidget(self.ip_lookup_input)
-        btn = PillButton("بررسی", COLORS["hover_subtle"], COLORS["border_hover"],
+        btn = PillButton(tr('بررسی'), COLORS["hover_subtle"], COLORS["border_hover"],
                           COLORS["cyan"], COLORS["card_background_elevated"], h=34)
         btn.clicked.connect(self._do_ip_lookup)
         self.ip_lookup_input.returnPressed.connect(self._do_ip_lookup)
@@ -385,31 +387,31 @@ class NetworkToolsPage(QWidget):
         target = self.ip_lookup_input.text().strip()
         if not target:
             return
-        self.ip_lookup_result.setText("در حال دریافت اطلاعات...")
+        self.ip_lookup_result.setText(tr('در حال دریافت اطلاعات...'))
         self._ip_info_worker = IPInfoWorker(target)
         self._ip_info_worker.finished_info.connect(self._on_ip_lookup_done)
         self._ip_info_worker.start()
 
     def _on_ip_lookup_done(self, info):
         if not info or info.get("status") == "fail":
-            self.ip_lookup_result.setText("اطلاعاتی پیدا نشد.")
+            self.ip_lookup_result.setText(tr('اطلاعاتی پیدا نشد.'))
             return
         lines = [
             f"IP: {info.get('query', '—')}",
-            f"کشور: {info.get('country', '—')} ({info.get('countryCode', '—')})",
-            f"شهر: {info.get('city', '—')}",
+            tr('کشور: {} ({})').format(info.get('country', '—'), info.get('countryCode', '—')),
+            tr('شهر: {}').format(info.get('city', '—')),
             f"ISP: {info.get('isp', '—')}",
-            f"سازمان: {info.get('org', '—')}",
+            tr('سازمان: {}').format(info.get('org', '—')),
         ]
         self.ip_lookup_result.setText("\n".join(lines))
 
     # ---- پینگ دستی ----
     def _build_ping_card(self):
-        card = ToolCard("bolt", "پینگ دستی", "پینگ واقعی به هر آی‌پی یا دامنه‌ای که بخواهید", accent=COLORS["success"],
-                         help_text="هر IP یا دامنه‌ای وارد کنید تا زمان واقعی رفت‌وبرگشت (ms) بسته‌ها\nبه آن اندازه‌گیری شود. عدد کمتر یعنی اتصال سریع‌تر و بهتر.")
-        self.ping_input = tool_input("مثلاً 1.1.1.1 یا example.com", COLORS["success"])
+        card = ToolCard("bolt", tr('پینگ دستی'), tr('پینگ واقعی به هر آی‌پی یا دامنه‌ای که بخواهید'), accent=COLORS["success"],
+                         help_text=tr('هر IP یا دامنه‌ای وارد کنید تا زمان واقعی رفت‌وبرگشت (ms) بسته‌ها\nبه آن اندازه‌گیری شود. عدد کمتر یعنی اتصال سریع‌تر و بهتر.'))
+        self.ping_input = tool_input(tr('مثلاً 1.1.1.1 یا example.com'), COLORS["success"])
         card.outer.addWidget(self.ping_input)
-        btn = PillButton("پینگ بگیر", COLORS["accent_soft"], COLORS["accent_border"],
+        btn = PillButton(tr('پینگ بگیر'), COLORS["accent_soft"], COLORS["accent_border"],
                           COLORS["primary_lime"], COLORS["card_background_elevated"], h=34)
         btn.clicked.connect(self._do_manual_ping)
         self.ping_input.returnPressed.connect(self._do_manual_ping)
@@ -422,19 +424,19 @@ class NetworkToolsPage(QWidget):
         host = self.ping_input.text().strip()
         if not host:
             return
-        self.ping_result.setText("در حال پینگ...")
+        self.ping_result.setText(tr('در حال پینگ...'))
         self._manual_ping_worker = PingWorker(host)
         self._manual_ping_worker.finished_ping.connect(
-            lambda ms: self.ping_result.setText(f"{ms} ms" if ms is not None else "بی‌پاسخ / غیرقابل‌دسترس"))
+            lambda ms: self.ping_result.setText(f"{ms} ms" if ms is not None else tr('بی‌پاسخ / غیرقابل‌دسترس')))
         self._manual_ping_worker.start()
 
     # ---- Traceroute ----
     def _build_trace_card(self):
-        card = ToolCard("layers", "ردیابی مسیر (Traceroute)", "مسیر واقعی بسته‌ها تا مقصد را قدم‌به‌قدم ببینید", accent=COLORS["purple"],
-                         help_text="نشان می‌دهد بسته‌های شما برای رسیدن به یک آدرس، از چه مسیرها و\nچند مرحله (Hop) عبور می‌کنند. برای پیداکردن محل دقیق کندی شبکه کاربردی است.")
-        self.trace_input = tool_input("مثلاً 8.8.8.8 یا google.com", COLORS["purple"])
+        card = ToolCard("layers", tr('ردیابی مسیر (Traceroute)'), tr('مسیر واقعی بسته‌ها تا مقصد را قدم‌به‌قدم ببینید'), accent=COLORS["purple"],
+                         help_text=tr('نشان می‌دهد بسته‌های شما برای رسیدن به یک آدرس، از چه مسیرها و\nچند مرحله (Hop) عبور می‌کنند. برای پیداکردن محل دقیق کندی شبکه کاربردی است.'))
+        self.trace_input = tool_input(tr('مثلاً 8.8.8.8 یا google.com'), COLORS["purple"])
         card.outer.addWidget(self.trace_input)
-        self.trace_btn = PillButton("شروع ردیابی", "rgba(154,107,255,0.10)", "rgba(154,107,255,0.4)",
+        self.trace_btn = PillButton(tr('شروع ردیابی'), "rgba(154,107,255,0.10)", "rgba(154,107,255,0.4)",
                                      COLORS["purple"], "rgba(154,107,255,0.18)", h=34)
         self.trace_btn.clicked.connect(self._do_trace)
         card.outer.addWidget(self.trace_btn)
@@ -448,11 +450,11 @@ class NetworkToolsPage(QWidget):
         if not host:
             return
         self.trace_btn.setEnabled(False)
-        self.trace_result.setText("در حال ردیابی مسیر (ممکن است چند ثانیه طول بکشد)...")
+        self.trace_result.setText(tr('در حال ردیابی مسیر (ممکن است چند ثانیه طول بکشد)...'))
         self._trace_worker = TraceRouteWorker(host)
         self._trace_worker.finished_trace.connect(self._on_trace_done)
         self._trace_worker.start()
 
     def _on_trace_done(self, text):
         self.trace_btn.setEnabled(True)
-        self.trace_result.setText(text or "اطلاعاتی دریافت نشد.")
+        self.trace_result.setText(text or tr('اطلاعاتی دریافت نشد.'))

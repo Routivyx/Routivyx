@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """توابع کمکی مشترک UI: فونت، انیمیشن عدد، سایه، کارت‌ها، لیبل‌های RTL/LTR، اسکرول."""
 
+from i18n import ui_direction, leading_edge, TEXT_DIR, TEXT_ALIGN
+
 import os
 
 from PyQt6.QtWidgets import (
@@ -18,7 +20,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 
 
 
@@ -148,7 +150,7 @@ def ltr_label(text, size=12, color=None, weight=QFont.Weight.Normal, family=None
     """A label showing LTR content (IPs, numbers) correctly aligned inside an RTL layout."""
     lbl = QLabel(text)
     lbl.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-    lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    lbl.setAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
     fam = f"font-family: {family};" if family else ""
     col = color or COLORS["primary_text"]
     lbl.setStyleSheet(f"color: {col}; font-size: {size}px; {fam}")
@@ -171,20 +173,19 @@ def rlabel(text, size=12, color=None, weight=QFont.Weight.Normal, wrap=False):
     """
     col = color or COLORS["primary_text"]
     w = "600" if weight in (QFont.Weight.DemiBold, QFont.Weight.Bold) else "400"
-    text = tr(text)
     lbl = QLabel()
-    lbl.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    lbl.setLayoutDirection(ui_direction())
     if wrap:
         safe_text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         lbl.setTextFormat(Qt.TextFormat.RichText)
         lbl.setWordWrap(True)
         lbl.setText(
-            f'<div dir="rtl" align="right" '
+            f'<div dir="{TEXT_DIR}" align="{TEXT_ALIGN}" '
             f'style="color:{col}; font-size:{size}px; font-weight:{w};">{safe_text}</div>'
         )
     else:
         lbl.setText(text)
-        lbl.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        lbl.setAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
         lbl.setStyleSheet(f"color: {col}; font-size: {size}px; font-weight: {w};")
     return lbl
 

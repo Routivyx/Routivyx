@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """عیب‌یابی: پینگ، MTR، پایش کیفیت، سرعت‌سنج، بازرسی TLS و تستر HTTP."""
 
+from i18n import tr
+
 import http.client
 import json
 import re
@@ -118,13 +120,13 @@ def mos_score(latency, jitter, loss):
 
 def quality_label(mos):
     if mos >= 4.3:
-        return "عالی", "success"
+        return tr('عالی'), "success"
     if mos >= 4.0:
-        return "خوب", "primary_lime"
+        return tr('خوب'), "primary_lime"
     if mos >= 3.6:
-        return "قابل‌قبول", "warning"
+        return tr('قابل‌قبول'), "warning"
     if mos > 0:
-        return "ضعیف", "danger"
+        return tr('ضعیف'), "danger"
     return "—", "muted_text"
 
 
@@ -340,7 +342,7 @@ def inspect_tls(host, port=443, timeout=8.0):
     """
     host = (host or "").strip().replace("https://", "").replace("http://", "").split("/")[0]
     if not host:
-        return {"error": "نام میزبان خالی است."}
+        return {"error": tr('نام میزبان خالی است.')}
     if ":" in host and host.count(":") == 1:
         host, _, maybe_port = host.partition(":")
         if maybe_port.isdigit():
@@ -358,17 +360,17 @@ def inspect_tls(host, port=443, timeout=8.0):
                 result["cipher_bits"] = cipher[2]
                 result["verified"] = True
     except ssl.SSLCertVerificationError as exc:
-        result.update({"verified": False, "error": f"گواهی معتبر نیست: {exc.verify_message or exc}"})
+        result.update({"verified": False, "error": tr('گواهی معتبر نیست: {}').format(exc.verify_message or exc)})
         cert = _fetch_cert_unverified(host, port, timeout)
         if not cert:
             return result
     except socket.timeout:
-        return {"host": host, "port": port, "error": "اتصال timeout شد."}
+        return {"host": host, "port": port, "error": tr('اتصال timeout شد.')}
     except OSError as exc:
-        return {"host": host, "port": port, "error": f"اتصال برقرار نشد: {exc}"}
+        return {"host": host, "port": port, "error": tr('اتصال برقرار نشد: {}').format(exc)}
 
     if not cert:
-        result.setdefault("error", "گواهی خوانده نشد.")
+        result.setdefault("error", tr('گواهی خوانده نشد.'))
         return result
 
     subject = _flatten_name(cert.get("subject", ()))
@@ -445,7 +447,7 @@ def http_probe(url, method="GET", headers=None, body=None, timeout=15.0, follow=
     headers.setdefault("User-Agent", "Routivyx/1.0")
     parsed = urllib.parse.urlparse(url if "://" in url else "https://" + url)
     if parsed.scheme not in ("http", "https"):
-        return {"error": "فقط http و https پشتیبانی می‌شوند."}
+        return {"error": tr('فقط http و https پشتیبانی می‌شوند.')}
 
     host = parsed.hostname or ""
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
@@ -491,13 +493,13 @@ def http_probe(url, method="GET", headers=None, body=None, timeout=15.0, follow=
         status, reason = response.status, response.reason
         conn.close()
     except socket.gaierror:
-        return {"error": f"نام «{host}» resolve نشد.", "timings": timings}
+        return {"error": tr('نام «{}» resolve نشد.').format(host), "timings": timings}
     except ssl.SSLError as exc:
-        return {"error": f"خطای TLS: {exc}", "timings": timings}
+        return {"error": tr('خطای TLS: {}').format(exc), "timings": timings}
     except socket.timeout:
-        return {"error": "درخواست timeout شد.", "timings": timings}
+        return {"error": tr('درخواست timeout شد.'), "timings": timings}
     except OSError as exc:
-        return {"error": f"اتصال ناموفق: {exc}", "timings": timings}
+        return {"error": tr('اتصال ناموفق: {}').format(exc), "timings": timings}
 
     if follow and status in (301, 302, 303, 307, 308) and max_redirects > 0:
         location = response_headers.get("Location") or response_headers.get("location")

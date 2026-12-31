@@ -6,6 +6,8 @@ Split out from main.py so main_window.py and page_settings.py can import
 apply_theme_live()/_APP_REF without creating a circular import with main.py.
 """
 
+from i18n import tr
+
 import dns_backend as backend
 
 import theme
@@ -143,7 +145,7 @@ def apply_theme_live(theme_name):
     from workers import _running, DNSApplyWorker, DNSDisconnectWorker
     if any(isinstance(w,(DNSApplyWorker,DNSDisconnectWorker)) and w.isRunning() for w in _running):
         from PyQt6.QtWidgets import QMessageBox
-        QMessageBox.information(_APP_REF["window"],"تغییر تم","تا پایان تغییر DNS صبر کنید.")
+        QMessageBox.information(_APP_REF["window"],tr('تغییر تم'),tr('تا پایان تغییر DNS صبر کنید.'))
         return
     theme.ACTIVE_THEME_NAME = theme_name if theme_name in theme.THEMES else "dark"
     new_theme = theme.THEMES[theme.ACTIVE_THEME_NAME]

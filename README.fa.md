@@ -4,17 +4,23 @@
 
 <div dir="rtl" lang="fa">
 
-# Routivyx 3.0.0 | روتیویکس
+# Routivyx 3.1.0 | روتیویکس
 
-ابزار دسکتاپ ویندوز برای مدیریت DNS و عیب‌یابی شبکه. رابط فارسی راست‌به‌چپ است. ترجمهٔ انگلیسی آزمایشی و ناقص است.
+ابزار دسکتاپ ویندوز برای مدیریت DNS و عیب‌یابی شبکه. در اولین اجرا، فارسی راست‌به‌چپ یا انگلیسی چپ‌به‌راست را انتخاب کنید.
 
-[دانلود نسخهٔ آزمایشی ویندوز ۶۴ بیتی](https://github.com/Routivyx/Routivyx/releases/download/v3.0.0-preview/Routivyx-3.0.0-preview-win64.zip) · [یادداشت انتشار و SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.0.0-preview)
+[دانلود نسخهٔ آزمایشی ویندوز ۶۴ بیتی](https://github.com/Routivyx/Routivyx/releases/download/v3.1.0-preview/Routivyx-3.1.0-preview-win64.zip) · [یادداشت انتشار و SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.1.0-preview)
 
 **نسخهٔ آزمایشی** · آزمون تغییر واقعی DNS با دسترسی مدیر و بازیابی پس از راه‌اندازی مجدد هنوز کامل نشده است. ابتدا با دسترسی محدود امتحان کنید.
 
 ![آزمایشگاه با داده‌های نمونه](docs/lab.png)
 
 *اعداد تصویر نمونه‌اند. نتیجهٔ هر شبکه متفاوت است.*
+
+## تغییر زبان
+
+در تنظیمات، زیر رنگ و ظاهر، زبان را انتخاب کنید. از منوی کنار ساعت خارج شوید و برنامه را دوباره باز کنید. برای یک بار اجرا می‌توانید از `Routivyx.exe --lang=en` یا `--lang=fa` استفاده کنید. نام‌های شخصی و خروجی فرمان‌های ویندوز به زبان اصلی می‌مانند.
+
+[تصاویر فارسی برنامه](https://routivyx.github.io/fa.html#tour)
 
 ## شروع سریع
 
@@ -69,7 +75,8 @@
 ```powershell
 python -m pip install -r requirements.txt
 python -m unittest -v
-python main.py --self-test
+python main.py --self-test --lang=en
+python main.py --self-test --lang=fa
 pythonw Routivyx.pyw
 .\build.bat
 ```

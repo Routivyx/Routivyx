@@ -15,7 +15,7 @@ from PyQt6.QtGui import (
 )
 
 import ui_utils
-from theme import COLORS, tr
+from theme import COLORS
 from widgets_basic import Icon
 
 
@@ -23,7 +23,6 @@ from widgets_basic import Icon
 class PillButton(QPushButton):
     def __init__(self, text, bg, border, color, hover_bg=None, w=None, h=34, icon=None, parent=None):
         super().__init__(parent)
-        text = tr(text)
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         if w:
             self.setFixedWidth(w)

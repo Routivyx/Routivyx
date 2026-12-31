@@ -9,6 +9,8 @@
 انتخابی بفرستیم (لازمه‌ی مقایسه‌ی DNSها و تست نشتی).
 """
 
+from i18n import tr
+
 import json
 import random
 import socket
@@ -31,7 +33,7 @@ RCODES = {
 
 #: ریزولورهای عمومی که در UI به‌عنوان «سرور پرس‌وجو» پیشنهاد می‌شوند.
 PUBLIC_RESOLVERS = [
-    ("سیستم (پیش‌فرض)", ""),
+    (tr('سیستم (پیش‌فرض)'), ""),
     ("Cloudflare", "1.1.1.1"),
     ("Google", "8.8.8.8"),
     ("Quad9", "9.9.9.9"),
@@ -62,7 +64,7 @@ def _encode_name(name):
     for part in parts:
         encoded = part.encode("idna") if any(ord(c) > 127 for c in part) else part.encode("ascii")
         if len(encoded) > 63:
-            raise DNSError("هر بخش از نام دامنه حداکثر ۶۳ کاراکتر است.")
+            raise DNSError(tr('هر بخش از نام دامنه حداکثر ۶۳ کاراکتر است.'))
         out += bytes([len(encoded)]) + encoded
     return out + b"\x00"
 
@@ -78,7 +80,7 @@ def _decode_name(data, offset):
     while True:
         guard += 1
         if guard > 128 or offset >= len(data):
-            raise DNSError("بسته‌ی DNS خراب است.")
+            raise DNSError(tr('بسته‌ی DNS خراب است.'))
         length = data[offset]
         if length & 0xC0 == 0xC0:
             pointer = struct.unpack("!H", data[offset:offset + 2])[0] & 0x3FFF
@@ -141,7 +143,7 @@ def _parse_rdata(rtype, data, offset, length):
 
 def _parse_response(data):
     if len(data) < 12:
-        raise DNSError("پاسخ DNS ناقص است.")
+        raise DNSError(tr('پاسخ DNS ناقص است.'))
     _, flags, qd, an, ns, ar = struct.unpack("!HHHHHH", data[:12])
     rcode = flags & 0x0F
     offset = 12
@@ -205,10 +207,10 @@ def query(name, rtype="A", server="", timeout=3.0, use_tcp=False):
     """
     name = (name or "").strip()
     if not name:
-        raise DNSError("نام دامنه خالی است.")
+        raise DNSError(tr('نام دامنه خالی است.'))
     rtype_code = RECORD_TYPES.get(rtype.upper())
     if rtype_code is None:
-        raise DNSError(f"نوع رکورد «{rtype}» پشتیبانی نمی‌شود.")
+        raise DNSError(tr('نوع رکورد «{}» پشتیبانی نمی‌شود.').format(rtype))
     server = (server or "").strip() or system_resolver()
 
     _, packet = _build_query(name, rtype_code)
@@ -240,11 +242,11 @@ def _query_udp(packet, server, timeout):
             sock.send(packet)
             data = sock.recv(4096)
         except socket.timeout:
-            raise DNSError(f"سرور {server} پاسخ نداد (timeout).")
+            raise DNSError(tr('سرور {} پاسخ نداد (timeout).').format(server))
         except OSError as exc:
-            raise DNSError(f"ارتباط با {server} برقرار نشد: {exc}")
+            raise DNSError(tr('ارتباط با {} برقرار نشد: {}').format(server, exc))
     if len(data) < 12 or packet[:2] != data[:2] or not data[2] & 128:
-        raise DNSError("پاسخ نامعتبر")
+        raise DNSError(tr('پاسخ نامعتبر'))
     return _parse_response(data)
 
 
@@ -257,11 +259,11 @@ def _query_tcp(packet, server, timeout):
             size = struct.unpack("!H", header)[0]
             data = _recv_exact(sock, size)
     except socket.timeout:
-        raise DNSError(f"سرور {server} پاسخ نداد (timeout).")
+        raise DNSError(tr('سرور {} پاسخ نداد (timeout).').format(server))
     except OSError as exc:
-        raise DNSError(f"ارتباط TCP با {server} برقرار نشد: {exc}")
+        raise DNSError(tr('ارتباط TCP با {} برقرار نشد: {}').format(server, exc))
     if len(data) < 12 or packet[:2] != data[:2] or not data[2] & 128:
-        raise DNSError("پاسخ نامعتبر")
+        raise DNSError(tr('پاسخ نامعتبر'))
     return _parse_response(data)
 
 
@@ -270,7 +272,7 @@ def _recv_exact(sock, size):
     while remaining > 0:
         chunk = sock.recv(remaining)
         if not chunk:
-            raise DNSError("اتصال پیش از دریافت کامل پاسخ بسته شد.")
+            raise DNSError(tr('اتصال پیش از دریافت کامل پاسخ بسته شد.'))
         chunks.append(chunk)
         remaining -= len(chunk)
     return b"".join(chunks)
@@ -296,7 +298,7 @@ def reverse(ip, server="", timeout=3.0):
             raise ValueError
         arpa = ".".join(reversed(parts)) + ".in-addr.arpa"
     except Exception:
-        raise DNSError("فقط IPv4 برای جست‌وجوی معکوس پشتیبانی می‌شود.")
+        raise DNSError(tr('فقط IPv4 برای جست‌وجوی معکوس پشتیبانی می‌شود.'))
     return query(arpa, "PTR", server, timeout)
 
 
@@ -311,7 +313,7 @@ def doh_query(name, rtype="A", provider="Cloudflare", timeout=6.0):
         with urllib.request.urlopen(request, timeout=timeout) as resp:
             payload = json.loads(resp.read().decode("utf-8", "replace"))
     except Exception as exc:  # noqa: BLE001
-        raise DNSError(f"پرس‌وجوی DoH ناموفق بود: {exc}")
+        raise DNSError(tr('پرس‌وجوی DoH ناموفق بود: {}').format(exc))
     answers = [{
         "name": a.get("name", ""), "type": _TYPE_NAMES.get(a.get("type"), str(a.get("type"))),
         "ttl": a.get("TTL", 0), "value": a.get("data", ""),

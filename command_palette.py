@@ -7,6 +7,8 @@
 می‌گردد و هم کتابخانه‌ی ۵۷ دستوره‌ی ترمینال را.
 """
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import (
     QDialog, QFrame, QHBoxLayout, QLineEdit, QVBoxLayout, QWidget
 )
@@ -31,7 +33,7 @@ class _PaletteRow(QFrame):
     def __init__(self, key, title, subtitle, icon, color, badge="", parent=None):
         super().__init__(parent)
         self._key = key
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setObjectName("paletteRow")
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.setFixedHeight(50)
@@ -97,7 +99,7 @@ class CommandPalette(QDialog):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setModal(True)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self.setFixedWidth(620)
         self._rows = []
         self._index = 0
@@ -126,7 +128,7 @@ class CommandPalette(QDialog):
         search_row.addWidget(Icon("search", 17, COLORS["primary_lime"]), 0,
                              Qt.AlignmentFlag.AlignVCenter)
         self.input = QLineEdit()
-        self.input.setPlaceholderText("یک ابزار یا دستور را جست‌وجو کنید…  (Esc برای بستن)")
+        self.input.setPlaceholderText(tr('یک ابزار یا دستور را جست‌وجو کنید…  (Esc برای بستن)'))
         self.input.setStyleSheet(f"""
             QLineEdit {{
                 background: transparent; border: none;
@@ -150,7 +152,7 @@ class CommandPalette(QDialog):
         self.results_layout.setSpacing(2)
         layout.addWidget(self.results)
 
-        self.hint = rlabel("↑↓ برای انتخاب · Enter برای اجرا · Esc برای بستن",
+        self.hint = rlabel(tr('↑↓ برای انتخاب · Enter برای اجرا · Esc برای بستن'),
                             10, COLORS["muted_text"])
         layout.addWidget(self.hint)
 
@@ -195,7 +197,7 @@ class CommandPalette(QDialog):
             self._rows.append(row)
 
         if not entries:
-            empty = rlabel("چیزی پیدا نشد.", 12, COLORS["muted_text"])
+            empty = rlabel(tr('چیزی پیدا نشد.'), 12, COLORS["muted_text"])
             empty.setFixedHeight(46)
             self.results_layout.addWidget(empty)
             self._rows = []

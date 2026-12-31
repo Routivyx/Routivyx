@@ -6,8 +6,10 @@
 فوروارد پورت، و کشف دستگاه‌های شبکه‌ی محلی.
 """
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QTimer
 
 from theme import COLORS
 from ui_utils import StyledComboBox, right_hug, rlabel, style_combobox
@@ -23,10 +25,10 @@ from netkit import ports as nk_ports
 
 #: وضعیت سوکت‌ها به فارسی — «LISTEN» برای کاربر غیرمتخصص معنایی ندارد.
 STATE_LABELS = {
-    "LISTEN": "در حال گوش‌دادن", "ESTABLISHED": "برقرار", "TIME_WAIT": "در انتظار پایان",
-    "CLOSE_WAIT": "در حال بستن", "SYN_SENT": "در حال اتصال", "SYN_RECV": "دریافت اتصال",
-    "FIN_WAIT1": "خاتمه ۱", "FIN_WAIT2": "خاتمه ۲", "LAST_ACK": "آخرین تایید",
-    "CLOSING": "بسته‌شدن", "NONE": "—",
+    "LISTEN": tr('در حال گوش‌دادن'), "ESTABLISHED": tr('برقرار'), "TIME_WAIT": tr('در انتظار پایان'),
+    "CLOSE_WAIT": tr('در حال بستن'), "SYN_SENT": tr('در حال اتصال'), "SYN_RECV": tr('دریافت اتصال'),
+    "FIN_WAIT1": tr('خاتمه ۱'), "FIN_WAIT2": tr('خاتمه ۲'), "LAST_ACK": tr('آخرین تایید'),
+    "CLOSING": tr('بسته‌شدن'), "NONE": "—",
 }
 
 STATE_COLORS = {
@@ -38,7 +40,7 @@ STATE_COLORS = {
 class PortsPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self._connections = []
         self._scan_task = None
         self._discover_task = None
@@ -48,12 +50,12 @@ class PortsPage(QWidget):
         root.setSpacing(10)
 
         self.header = PageHeader(
-            "پورت‌ها و اتصالات", "ببینید چه چیزی روی سیستم شما گوش می‌دهد و به کجا وصل است",
+            tr('پورت‌ها و اتصالات'), tr('ببینید چه چیزی روی سیستم شما گوش می‌دهد و به کجا وصل است'),
             icon="plug", accent=COLORS["primary_lime"])
         root.addWidget(self.header)
 
         self.tabs = SegmentedTabs(
-            ["اتصالات زنده", "بررسی و اسکن پورت", "فوروارد پورت", "دستگاه‌های شبکه"],
+            [tr('اتصالات زنده'), tr('بررسی و اسکن پورت'), tr('فوروارد پورت'), tr('دستگاه‌های شبکه')],
             accent=COLORS["primary_lime"])
         self.tabs.changed.connect(self._on_tab)
         root.addWidget(self.tabs)
@@ -92,29 +94,29 @@ class PortsPage(QWidget):
 
         tiles = QHBoxLayout()
         tiles.setSpacing(9)
-        self.tile_total = StatTile("کل اتصالات", "—", COLORS["cyan"], "link")
-        self.tile_listen = StatTile("در حال گوش‌دادن", "—", COLORS["primary_lime"], "plug")
-        self.tile_established = StatTile("اتصال برقرار", "—", COLORS["purple"], "activity")
-        self.tile_processes = StatTile("فرایند درگیر", "—", COLORS["magenta"], "layers")
+        self.tile_total = StatTile(tr('کل اتصالات'), "—", COLORS["cyan"], "link")
+        self.tile_listen = StatTile(tr('در حال گوش‌دادن'), "—", COLORS["primary_lime"], "plug")
+        self.tile_established = StatTile(tr('اتصال برقرار'), "—", COLORS["purple"], "activity")
+        self.tile_processes = StatTile(tr('فرایند درگیر'), "—", COLORS["magenta"], "layers")
         for tile in (self.tile_total, self.tile_listen, self.tile_established, self.tile_processes):
             tiles.addWidget(tile, 1)
         layout.addLayout(tiles)
 
-        card = SectionCard("اتصالات شبکه", "activity", accent=COLORS["primary_lime"],
-                           subtitle="روی هر ردیف دوبار کلیک کنید تا جزئیات فرایندش را ببینید")
-        self.search = SearchBox("جست‌وجوی پورت، فرایند یا آدرس…", COLORS["primary_lime"], width=250)
+        card = SectionCard(tr('اتصالات شبکه'), "activity", accent=COLORS["primary_lime"],
+                           subtitle=tr('روی هر ردیف دوبار کلیک کنید تا جزئیات فرایندش را ببینید'))
+        self.search = SearchBox(tr('جست‌وجوی پورت، فرایند یا آدرس…'), COLORS["primary_lime"], width=250)
         self.search.changed.connect(lambda text: self.conn_table.filter(text))
         controls = QHBoxLayout()
         controls.addWidget(self.search)
         controls.addStretch()
         card.body.addLayout(controls)
-        self.only_listen = checkbox("فقط گوش‌دهنده‌ها", False, COLORS["primary_lime"])
+        self.only_listen = checkbox(tr('فقط گوش‌دهنده‌ها'), False, COLORS["primary_lime"])
         self.only_listen.stateChanged.connect(lambda _state: self._render_connections())
         controls.addWidget(self.only_listen)
-        self.auto_refresh = checkbox("بروزرسانی خودکار", False, COLORS["primary_lime"])
+        self.auto_refresh = checkbox(tr('بروزرسانی خودکار'), False, COLORS["primary_lime"])
         self.auto_refresh.stateChanged.connect(self._toggle_auto_refresh)
         controls.addWidget(self.auto_refresh)
-        refresh = ghost_button("بروزرسانی", icon="refresh", width=112)
+        refresh = ghost_button(tr('بروزرسانی'), icon="refresh", width=112)
         refresh.clicked.connect(self.reload_connections)
         card.add_action(refresh)
 
@@ -122,8 +124,8 @@ class PortsPage(QWidget):
         card.body.addWidget(self.conn_progress)
 
         self.conn_table = DataTable([
-            ("پروتکل", 74), ("پورت محلی", 92), ("آدرس محلی", 128), ("مقصد", 0),
-            ("پورت مقصد", 92), ("وضعیت", 132), ("سرویس", 108), ("فرایند", 150), ("PID", 72),
+            (tr('پروتکل'), 74), (tr('پورت محلی'), 92), (tr('آدرس محلی'), 128), (tr('مقصد'), 0),
+            (tr('پورت مقصد'), 92), (tr('وضعیت'), 132), (tr('سرویس'), 108), (tr('فرایند'), 150), ("PID", 72),
         ], accent=COLORS["primary_lime"])
         self.conn_table.setMinimumHeight(300)
         self.conn_table.row_activated.connect(self._show_process)
@@ -131,9 +133,9 @@ class PortsPage(QWidget):
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        self.btn_kill = danger_button("بستن فرایند انتخاب‌شده", icon="trash", width=200)
+        self.btn_kill = danger_button(tr('بستن فرایند انتخاب‌شده'), icon="trash", width=200)
         self.btn_kill.clicked.connect(self._kill_selected)
-        self.btn_copy_row = ghost_button("کپی اطلاعات اتصال", icon="copy", width=164)
+        self.btn_copy_row = ghost_button(tr('کپی اطلاعات اتصال'), icon="copy", width=164)
         self.btn_copy_row.clicked.connect(self._copy_selected)
         actions.addStretch(1)
         actions.addWidget(self.btn_copy_row)
@@ -200,12 +202,11 @@ class PortsPage(QWidget):
     def _kill_selected(self):
         row = self.conn_table.selected_payload()
         if not row or not row.get("pid"):
-            toast(self, "اول یک اتصال با فرایند مشخص انتخاب کنید.", "warn")
+            toast(self, tr('اول یک اتصال با فرایند مشخص انتخاب کنید.'), "warn")
             return
-        if not confirm(self, "بستن فرایند",
-                       f"فرایند «{row['process']}» (PID {row['pid']}) که پورت {row['lport']} را "
-                       "گرفته، بسته شود؟ کار ذخیره‌نشده‌ی آن از بین می‌رود.",
-                       danger=True, confirm_text="ببند"):
+        if not confirm(self, tr('بستن فرایند'),
+                       tr('فرایند «{}» (PID {}) که پورت {} را گرفته، بسته شود؟ کار ذخیره‌نشده‌ی آن از بین می‌رود.').format(row['process'], row['pid'], row['lport']),
+                       danger=True, confirm_text=tr('ببند')):
             return
         run_task(self, nk_ports.kill_process, row["pid"],
                  on_done=self._on_killed,
@@ -219,14 +220,14 @@ class PortsPage(QWidget):
     def _copy_selected(self):
         row = self.conn_table.selected_payload()
         if not row:
-            toast(self, "اول یک اتصال را انتخاب کنید.", "warn")
+            toast(self, tr('اول یک اتصال را انتخاب کنید.'), "warn")
             return
         from PyQt6.QtGui import QGuiApplication
         text = (f"{row['proto']} {row['local']}:{row['lport']} → "
                 f"{row['remote'] or '-'}:{row['rport'] or '-'} "
                 f"[{row['status']}] {row['process']} (PID {row['pid']})")
         QGuiApplication.clipboard().setText(text)
-        toast(self, "اطلاعات اتصال کپی شد.", "ok")
+        toast(self, tr('اطلاعات اتصال کپی شد.'), "ok")
 
     def _show_process(self, row):
         if not row or not row.get("pid"):
@@ -235,14 +236,14 @@ class PortsPage(QWidget):
 
     def _on_process_details(self, info):
         if info.get("error"):
-            toast(self, f"خواندن جزئیات فرایند ناموفق بود: {info['error']}", "error")
+            toast(self, tr('خواندن جزئیات فرایند ناموفق بود: {}').format(info['error']), "error")
             return
         details = "\n".join([
-            f"نام: {info.get('name', '—')}",
+            tr('نام: {}').format(info.get('name', '—')),
             f"PID: {info.get('pid')}",
-            f"کاربر: {info.get('user', '—')}",
-            f"حافظه: {kit.human_bytes(info.get('memory', 0))}",
-            f"مسیر: {info.get('exe') or '—'}",
+            tr('کاربر: {}').format(info.get('user', '—')),
+            tr('حافظه: {}').format(kit.human_bytes(info.get('memory', 0))),
+            tr('مسیر: {}').format(info.get('exe') or '—'),
         ])
         toast(self, details.replace("\n", " · "), "info", duration=6000)
 
@@ -251,16 +252,16 @@ class PortsPage(QWidget):
         body, layout = kit.page_body()
 
         local_card = SectionCard(
-            "این پورت آزاد است؟", "search", accent=COLORS["cyan"],
-            subtitle="پیش از اجرای سرور محلی چک کنید — و اگر اشغال بود، ببینید مقصر کیست")
+            tr('این پورت آزاد است؟'), "search", accent=COLORS["cyan"],
+            subtitle=tr('پیش از اجرای سرور محلی چک کنید — و اگر اشغال بود، ببینید مقصر کیست'))
         row = QHBoxLayout()
         row.setSpacing(8)
         self.local_port = input_field("3000", COLORS["cyan"], ltr=True)
         self.local_port.setFixedWidth(120)
         self.local_port.returnPressed.connect(self._check_local_port)
-        check_button = primary_button("بررسی پورت", COLORS["cyan"], icon="search", width=138)
+        check_button = primary_button(tr('بررسی پورت'), COLORS["cyan"], icon="search", width=138)
         check_button.clicked.connect(self._check_local_port)
-        row.addWidget(rlabel("شماره‌ی پورت:", 11, COLORS["secondary_text"]), 0)
+        row.addWidget(rlabel(tr('شماره‌ی پورت:'), 11, COLORS["secondary_text"]), 0)
         row.addWidget(self.local_port, 0)
         row.addWidget(check_button, 0)
         row.addStretch(1)
@@ -268,7 +269,7 @@ class PortsPage(QWidget):
 
         quick = QHBoxLayout()
         quick.setSpacing(6)
-        quick.addWidget(rlabel("میان‌بر:", 10, COLORS["muted_text"]), 0)
+        quick.addWidget(rlabel(tr('میان‌بر:'), 10, COLORS["muted_text"]), 0)
         for port in (3000, 5173, 8000, 8080, 5432, 3306, 6379, 27017):
             chip = ghost_button(str(port), height=28, width=64)
             chip.clicked.connect(lambda _checked=False, value=port: self._quick_port(value))
@@ -276,26 +277,26 @@ class PortsPage(QWidget):
         quick.addStretch(1)
         local_card.body.addLayout(quick)
 
-        self.local_result = OutputConsole("نتیجه‌ی بررسی پورت اینجا نشان داده می‌شود…", height=130)
+        self.local_result = OutputConsole(tr('نتیجه‌ی بررسی پورت اینجا نشان داده می‌شود…'), height=130)
         local_card.body.addWidget(self.local_result)
         layout.addWidget(local_card)
 
         remote_card = SectionCard(
-            "اسکن پورت روی یک میزبان", "radar", accent=COLORS["purple"],
-            subtitle="بررسی می‌کند کدام پورت‌های یک سرور از دید شما باز هستند")
+            tr('اسکن پورت روی یک میزبان'), "radar", accent=COLORS["purple"],
+            subtitle=tr('بررسی می‌کند کدام پورت‌های یک سرور از دید شما باز هستند'))
         form = QHBoxLayout()
         form.setSpacing(8)
         self.scan_host = input_field("example.com  ·  192.168.1.1", COLORS["purple"], ltr=True)
         self.scan_preset = style_combobox(StyledComboBox(), COLORS["purple"])
-        self.scan_preset.addItems(list(nk_ports.SCAN_PRESETS.keys()) + ["دلخواه"])
+        self.scan_preset.addItems(list(nk_ports.SCAN_PRESETS.keys()) + [tr('دلخواه')])
         self.scan_preset.currentTextChanged.connect(self._on_preset)
         form.addWidget(self.scan_host, 1)
         form.addWidget(self.scan_preset, 0)
-        remote_card.body.addWidget(form_row("میزبان", _wrap(form)))
+        remote_card.body.addWidget(form_row(tr('میزبان'), _wrap(form)))
 
         self.scan_ports_field = input_field("80,443,8000-8100", COLORS["purple"], ltr=True)
-        remote_card.body.addWidget(form_row("پورت‌ها", self.scan_ports_field,
-                                             hint=f"با کاما جدا کنید؛ بازه با خط تیره — مثلاً {kit.ltr('8000-8100')}"))
+        remote_card.body.addWidget(form_row(tr('پورت‌ها'), self.scan_ports_field,
+                                             hint=tr('با کاما جدا کنید؛ بازه با خط تیره — مثلاً {}').format(kit.ltr('8000-8100'))))
 
         self.scan_progress = ProgressStrip(COLORS["purple"])
         remote_card.body.addWidget(self.scan_progress)
@@ -303,15 +304,15 @@ class PortsPage(QWidget):
         remote_card.body.addLayout(right_hug(self.scan_status))
 
         self.scan_table = DataTable([
-            ("پورت", 96), ("وضعیت", 118), ("سرویس", 0), ("تاخیر", 110),
+            (tr('پورت'), 96), (tr('وضعیت'), 118), (tr('سرویس'), 0), (tr('تاخیر'), 110),
         ], accent=COLORS["purple"])
         self.scan_table.setMinimumHeight(190)
         remote_card.body.addWidget(self.scan_table, 1)
 
         buttons = QHBoxLayout()
         buttons.setSpacing(8)
-        self.btn_scan = primary_button("شروع اسکن", COLORS["purple"], icon="radar", width=136)
-        self.btn_scan_stop = ghost_button("توقف", icon="stop", width=92)
+        self.btn_scan = primary_button(tr('شروع اسکن'), COLORS["purple"], icon="radar", width=136)
+        self.btn_scan_stop = ghost_button(tr('توقف'), icon="stop", width=92)
         self.btn_scan.clicked.connect(self._start_scan)
         self.btn_scan_stop.clicked.connect(self._stop_scan)
         self.btn_scan_stop.setEnabled(False)
@@ -339,11 +340,11 @@ class PortsPage(QWidget):
     def _check_local_port(self):
         text = self.local_port.text().strip()
         if not text.isdigit():
-            toast(self, "شماره‌ی پورت معتبر نیست.", "warn")
+            toast(self, tr('شماره‌ی پورت معتبر نیست.'), "warn")
             return
         port = int(text)
         self.local_result.clear()
-        self.local_result.append_line(f"$ بررسی پورت {port} …", "cmd")
+        self.local_result.append_line(tr('$ بررسی پورت {} …').format(port), "cmd")
         run_task(self, self._probe_local, port, on_done=self._on_local_port)
 
     @staticmethod
@@ -356,34 +357,34 @@ class PortsPage(QWidget):
         port, free, users = result
         service = nk_ports.WELL_KNOWN.get(port, "")
         if free:
-            self.local_result.append_line(f"✓ پورت {port} آزاد است — می‌توانید رویش سرور بالا بیاورید.", "ok")
+            self.local_result.append_line(tr('✓ پورت {} آزاد است — می‌توانید رویش سرور بالا بیاورید.').format(port), "ok")
             if service:
-                self.local_result.append_line(f"  (پورت استاندارد {service})", "dim")
+                self.local_result.append_line(tr('  (پورت استاندارد {})').format(service), "dim")
             return
-        self.local_result.append_line(f"✗ پورت {port} اشغال است.", "error")
+        self.local_result.append_line(tr('✗ پورت {} اشغال است.').format(port), "error")
         if not users:
             self.local_result.append_line(
-                "  فرایند صاحب پورت شناسایی نشد — برنامه را با دسترسی ادمین اجرا کنید.", "warn")
+                tr('  فرایند صاحب پورت شناسایی نشد — برنامه را با دسترسی ادمین اجرا کنید.'), "warn")
             return
         for user in users:
             self.local_result.append_line(
                 f"  {user['process']} (PID {user['pid']}) — {user['proto']} "
                 f"{user['local']}:{user['lport']} [{user['status']}]", "warn")
         self.local_result.append_line(
-            "  برای آزادکردن پورت، از تب «اتصالات زنده» فرایند را ببندید.", "dim")
+            tr('  برای آزادکردن پورت، از تب «اتصالات زنده» فرایند را ببندید.'), "dim")
 
     def _start_scan(self):
         host = self.scan_host.text().strip()
         if not host:
-            toast(self, "میزبان مقصد را وارد کنید.", "warn")
+            toast(self, tr('میزبان مقصد را وارد کنید.'), "warn")
             return
         ports = nk_ports.parse_port_spec(self.scan_ports_field.text())
         if not ports:
-            toast(self, "فهرست پورت‌ها معتبر نیست.", "warn")
+            toast(self, tr('فهرست پورت‌ها معتبر نیست.'), "warn")
             return
         self.scan_table.set_rows([], [])
         self.scan_progress.set_value(0.0)
-        self.scan_status.setText(f"در حال اسکن {len(ports)} پورت روی {host} …")
+        self.scan_status.setText(tr('در حال اسکن {} پورت روی {} …').format(len(ports), host))
         self.btn_scan.setEnabled(False)
         self.btn_scan_stop.setEnabled(True)
         self._scan_done_count = 0
@@ -401,7 +402,7 @@ class PortsPage(QWidget):
     def _stop_scan(self):
         if self._scan_task:
             self._scan_task.cancel()
-        self.scan_status.setText("اسکن متوقف شد.")
+        self.scan_status.setText(tr('اسکن متوقف شد.'))
         self.btn_scan.setEnabled(True)
         self.btn_scan_stop.setEnabled(False)
 
@@ -411,57 +412,54 @@ class PortsPage(QWidget):
         self.scan_progress.stop()
         rows, colors = [], {}
         for index, entry in enumerate(open_ports or []):
-            rows.append([entry["port"], "باز", entry["service"] or "—", f"{entry['latency']} ms"])
+            rows.append([entry["port"], tr('باز'), entry["service"] or "—", f"{entry['latency']} ms"])
             colors[(index, 1)] = COLORS["success"]
         self.scan_table.set_rows(rows, list(open_ports or []), colors)
         count = len(open_ports or [])
         self.scan_status.setText(
-            f"{count} پورت باز پیدا شد." if count else "هیچ پورت بازی پیدا نشد.")
+            tr('{} پورت باز پیدا شد.').format(count) if count else tr('هیچ پورت بازی پیدا نشد.'))
 
     # ------------------------------------------------- تب ۳: فوروارد پورت
     def _build_forward_panel(self):
         body, layout = kit.page_body()
 
         info = SectionCard(
-            "فوروارد پورت (portproxy)", "link", accent=COLORS["blue"],
-            subtitle="ترافیک یک پورت روی این دستگاه را به آدرس دیگری هدایت می‌کند")
+            tr('فوروارد پورت (portproxy)'), "link", accent=COLORS["blue"],
+            subtitle=tr('ترافیک یک پورت روی این دستگاه را به آدرس دیگری هدایت می‌کند'))
         info.body.addWidget(rlabel(
-            "کاربرد رایج: سرویسی که داخل WSL یا یک ماشین مجازی بالا آمده، از دید بقیه‌ی "
-            "دستگاه‌های شبکه در دسترس نیست. با یک قانون فوروارد، پورت روی ویندوز باز "
-            "می‌شود و ترافیک به‌صورت شفاف به مقصد داخلی می‌رسد. این قوانین به دسترسی "
-            "ادمین نیاز دارند و پس از ری‌استارت هم باقی می‌مانند.",
+            tr('کاربرد رایج: سرویسی که داخل WSL یا یک ماشین مجازی بالا آمده، از دید بقیه‌ی دستگاه‌های شبکه در دسترس نیست. با یک قانون فوروارد، پورت روی ویندوز باز می‌شود و ترافیک به‌صورت شفاف به مقصد داخلی می‌رسد. این قوانین به دسترسی ادمین نیاز دارند و پس از ری‌استارت هم باقی می‌مانند.'),
             11, COLORS["muted_text"], wrap=True))
         layout.addWidget(info)
 
-        add_card = SectionCard("افزودن قانون تازه", "plus", accent=COLORS["primary_lime"])
+        add_card = SectionCard(tr('افزودن قانون تازه'), "plus", accent=COLORS["primary_lime"])
         self.fwd_listen = input_field("8080", COLORS["primary_lime"], ltr=True)
         self.fwd_target = input_field("127.0.0.1", COLORS["primary_lime"], ltr=True)
         self.fwd_target_port = input_field("3000", COLORS["primary_lime"], ltr=True)
-        add_card.body.addWidget(form_row("پورت شنونده", self.fwd_listen,
-                                          hint="پورتی که روی این دستگاه باز می‌شود"))
-        add_card.body.addWidget(form_row("آدرس مقصد", self.fwd_target))
-        add_card.body.addWidget(form_row("پورت مقصد", self.fwd_target_port))
-        add_button = primary_button("افزودن فوروارد", COLORS["primary_lime"], icon="plus", width=152)
+        add_card.body.addWidget(form_row(tr('پورت شنونده'), self.fwd_listen,
+                                          hint=tr('پورتی که روی این دستگاه باز می‌شود')))
+        add_card.body.addWidget(form_row(tr('آدرس مقصد'), self.fwd_target))
+        add_card.body.addWidget(form_row(tr('پورت مقصد'), self.fwd_target_port))
+        add_button = primary_button(tr('افزودن فوروارد'), COLORS["primary_lime"], icon="plus", width=152)
         add_button.clicked.connect(self._add_forward)
         add_card.body.addLayout(kit.button_row(add_button))
         layout.addWidget(add_card)
 
-        list_card = SectionCard("قوانین فعال", "list", accent=COLORS["cyan"])
-        reload_button = ghost_button("بروزرسانی", icon="refresh", width=112)
+        list_card = SectionCard(tr('قوانین فعال'), "list", accent=COLORS["cyan"])
+        reload_button = ghost_button(tr('بروزرسانی'), icon="refresh", width=112)
         reload_button.clicked.connect(self._reload_forwards)
         list_card.add_action(reload_button)
         self.fwd_table = DataTable([
-            ("آدرس شنونده", 0), ("پورت شنونده", 118), ("آدرس مقصد", 190), ("پورت مقصد", 118),
+            (tr('آدرس شنونده'), 0), (tr('پورت شنونده'), 118), (tr('آدرس مقصد'), 190), (tr('پورت مقصد'), 118),
         ], accent=COLORS["cyan"])
         self.fwd_table.setMinimumHeight(160)
         list_card.body.addWidget(self.fwd_table, 1)
-        self.fwd_empty = EmptyState("هیچ قانون فورواردی تعریف نشده",
-                                     "با فرم بالا اولین قانون را بسازید.", icon="link")
+        self.fwd_empty = EmptyState(tr('هیچ قانون فورواردی تعریف نشده'),
+                                     tr('با فرم بالا اولین قانون را بسازید.'), icon="link")
         # تا وقتی نتیجه‌ی خواندن قوانین نرسیده، نه جدولِ خالی نشان بده نه پیامِ
         # «چیزی نیست» — هر دو با هم، کاربر را گمراه می‌کنند.
         self.fwd_empty.hide()
         list_card.body.addWidget(self.fwd_empty)
-        delete_button = danger_button("حذف قانون انتخاب‌شده", icon="trash", width=176)
+        delete_button = danger_button(tr('حذف قانون انتخاب‌شده'), icon="trash", width=176)
         delete_button.clicked.connect(self._delete_forward)
         list_card.body.addLayout(kit.button_row(delete_button))
         layout.addWidget(list_card, 1)
@@ -472,7 +470,7 @@ class PortsPage(QWidget):
         target = self.fwd_target.text().strip()
         target_port = self.fwd_target_port.text().strip()
         if not (listen.isdigit() and target and target_port.isdigit()):
-            toast(self, "پورت‌ها باید عددی و آدرس مقصد پر باشد.", "warn")
+            toast(self, tr('پورت‌ها باید عددی و آدرس مقصد پر باشد.'), "warn")
             return
         run_task(self, nk_ports.add_portproxy, listen, target, target_port,
                  on_done=self._on_forward_result,
@@ -481,10 +479,10 @@ class PortsPage(QWidget):
     def _delete_forward(self):
         rule = self.fwd_table.selected_payload()
         if not rule:
-            toast(self, "اول یک قانون را انتخاب کنید.", "warn")
+            toast(self, tr('اول یک قانون را انتخاب کنید.'), "warn")
             return
-        if not confirm(self, "حذف قانون فوروارد",
-                       f"قانون پورت {rule['listen_port']} حذف شود؟", danger=True, confirm_text="حذف"):
+        if not confirm(self, tr('حذف قانون فوروارد'),
+                       tr('قانون پورت {} حذف شود؟').format(rule['listen_port']), danger=True, confirm_text=tr('حذف')):
             return
         run_task(self, nk_ports.delete_portproxy, rule["listen_port"], rule["listen_address"],
                  on_done=self._on_forward_result,
@@ -512,18 +510,18 @@ class PortsPage(QWidget):
         body, layout = kit.page_body()
 
         card = SectionCard(
-            "دستگاه‌های شبکه‌ی محلی", "radar", accent=COLORS["magenta"],
-            subtitle="چه کسی روی شبکه‌ی شماست — با IP، MAC، سازنده و نام دستگاه")
+            tr('دستگاه‌های شبکه‌ی محلی'), "radar", accent=COLORS["magenta"],
+            subtitle=tr('چه کسی روی شبکه‌ی شماست — با IP، MAC، سازنده و نام دستگاه'))
 
         row = QHBoxLayout()
         row.setSpacing(8)
         self.subnet_field = input_field("192.168.1.0/24", COLORS["magenta"], ltr=True)
-        self.btn_discover = primary_button("شروع کشف", COLORS["magenta"], icon="radar", width=134)
-        self.btn_discover_stop = ghost_button("توقف", icon="stop", width=92)
+        self.btn_discover = primary_button(tr('شروع کشف'), COLORS["magenta"], icon="radar", width=134)
+        self.btn_discover_stop = ghost_button(tr('توقف'), icon="stop", width=92)
         self.btn_discover.clicked.connect(self._start_discovery)
         self.btn_discover_stop.clicked.connect(self._stop_discovery)
         self.btn_discover_stop.setEnabled(False)
-        row.addWidget(rlabel("زیرشبکه:", 11, COLORS["secondary_text"]), 0)
+        row.addWidget(rlabel(tr('زیرشبکه:'), 11, COLORS["secondary_text"]), 0)
         row.addWidget(self.subnet_field, 1)
         row.addWidget(self.btn_discover_stop, 0)
         row.addWidget(self.btn_discover, 0)
@@ -535,7 +533,7 @@ class PortsPage(QWidget):
         card.body.addLayout(right_hug(self.discover_status))
 
         self.device_table = DataTable([
-            ("آدرس IP", 150), ("MAC", 168), ("سازنده", 168), ("نام دستگاه", 0), ("وضعیت", 118),
+            (tr('آدرس IP'), 150), ("MAC", 168), (tr('سازنده'), 168), (tr('نام دستگاه'), 0), (tr('وضعیت'), 118),
         ], accent=COLORS["magenta"])
         self.device_table.setMinimumHeight(280)
         card.body.addWidget(self.device_table, 1)
@@ -549,7 +547,7 @@ class PortsPage(QWidget):
         subnet = self.subnet_field.text().strip()
         self.device_table.set_rows([], [])
         self.discover_progress.set_value(0.0)
-        self.discover_status.setText("در حال جست‌وجوی دستگاه‌ها…")
+        self.discover_status.setText(tr('در حال جست‌وجوی دستگاه‌ها…'))
         self.btn_discover.setEnabled(False)
         self.btn_discover_stop.setEnabled(True)
         self._discover_task = run_task(
@@ -562,12 +560,12 @@ class PortsPage(QWidget):
         if isinstance(payload, tuple) and len(payload) == 2:
             done, total = payload
             self.discover_progress.set_value(done / max(1, total))
-            self.discover_status.setText(f"بررسی {done} از {total} آدرس…")
+            self.discover_status.setText(tr('بررسی {} از {} آدرس…').format(done, total))
 
     def _stop_discovery(self):
         if self._discover_task:
             self._discover_task.cancel()
-        self.discover_status.setText("کشف متوقف شد.")
+        self.discover_status.setText(tr('کشف متوقف شد.'))
         self.btn_discover.setEnabled(True)
         self.btn_discover_stop.setEnabled(False)
 
@@ -580,8 +578,8 @@ class PortsPage(QWidget):
         self.device_table.set_rows(rows, list(devices or []))
         count = len(devices or [])
         self.discover_status.setText(
-            f"{count} دستگاه فعال پیدا شد." if count else
-            "دستگاهی پیدا نشد — زیرشبکه را بررسی کنید (حداکثر /22 پشتیبانی می‌شود).")
+            tr('{} دستگاه فعال پیدا شد.').format(count) if count else
+            tr('دستگاهی پیدا نشد — زیرشبکه را بررسی کنید (حداکثر /22 پشتیبانی می‌شود).'))
 
 
 def _wrap(layout):

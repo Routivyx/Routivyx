@@ -19,12 +19,23 @@ def check_ui(app):
           patch.object(QThread, "start", lambda *_: None),
           patch.object(MainWindow, "_setup_tray", lambda *_: None),
           patch.object(MainWindow, "_setup_hotkeys", lambda *_: None)):
-        check_pages(app, real_start)
+        with (patch.object(backend, "get_system_proxy", return_value={}),
+              patch.object(backend, "get_default_adapter", return_value="Ethernet"),
+              patch.object(backend, "list_active_adapters", return_value=[{"name": "Ethernet", "is_wifi": False}])):
+            check_pages(app, real_start)
     if errors:
         raise RuntimeError(errors)
 
 
 def check_pages(app, real_start):
+    from i18n import ENGLISH, ui_direction
+    from welcome import LanguagePicker
+    from PyQt6.QtWidgets import QPushButton, QLabel, QLineEdit
+    import re
+    picker = LanguagePicker(backend.resource_path("assets/icon_256.png"))
+    picker.findChildren(QPushButton)[0 if ENGLISH else 1].click()
+    assert picker.language == ("en" if ENGLISH else "fa")
+    assert app.layoutDirection() == ui_direction()
     window = MainWindow()
     window.resize(1120,700)
     window.show()
@@ -34,6 +45,12 @@ def check_pages(app, real_start):
         window._navigate(key)
         app.processEvents()
         assert window.stack.currentWidget() == window.views[key]
+        assert window.pages[key].layoutDirection() == ui_direction(), key
+        if ENGLISH:
+            for child in window.pages[key].findChildren((QPushButton, QLabel, QLineEdit)):
+                text = child.placeholderText() if isinstance(child, QLineEdit) else child.text()
+                if text != "فارسی" and child.isVisible():
+                    assert not re.search(r"[آ-ی]", text), (key, child.__class__.__name__)
         for tabs in window.pages[key].findChildren(SegmentedTabs):
             for i in range(len(tabs.buttons)):
                 tabs.set_current(i)
@@ -183,7 +200,7 @@ def check_journeys(app, window, real_start):
     QTest.keyClick(switch, Qt.Key.Key_Space)
     assert switch.isChecked()
     card = dashboard.current_card
-    with patch.object(DNS_SERVICE, "state", "connected"), patch("cards_connection._time.monotonic", return_value=card._started_at + 3661):
+    with patch.object(DNS_SERVICE, "state", "connected"), patch.object(card, "_started_at", 100.0), patch("cards_connection._time.monotonic", return_value=3761.0):
         card._tick_duration()
         assert "01:01:01" in card.stat_duration.value_lbl.text()
 

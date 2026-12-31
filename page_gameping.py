@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی «پینگ بازی‌ها»: PingBar، GameServerGroupCard، GamePingPage."""
 
+from i18n import tr
+
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 )
@@ -14,7 +16,7 @@ from PyQt6.QtGui import (
     QColor, QFont, QPainter, QPainterPath
 )
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import animate_number_text, left_hug, ltr_label, make_scroll_area, right_hug, rlabel
 from widgets_basic import AvatarBadge, CountryBadge, FlowLayout
 from workers import ScanWorker
@@ -162,7 +164,7 @@ class GameServerGroupCard(QFrame):
             return
         self._on_done_callback = on_done
         self.refresh_btn.setEnabled(False)
-        self.best_badge.setText("در حال سنجش...")
+        self.best_badge.setText(tr('در حال سنجش...'))
         hosts = [(i, host) for i, (host, _pv, _bar) in enumerate(self.rows)]
         self._worker = ScanWorker(hosts)
         self._worker.finished_scan.connect(self._on_done)
@@ -182,13 +184,13 @@ class GameServerGroupCard(QFrame):
                 if best_val is None or val < best_val:
                     best_val, best_region = val, region[0]
         if best_val is not None:
-            self.best_badge.setText(f"بهترین: {best_region} ({best_val} ms)")
+            self.best_badge.setText(tr('بهترین: {} ({} ms)').format(best_region, best_val))
             self.best_badge.setStyleSheet(f"""
                 color: {COLORS['primary_lime']}; background-color: {COLORS['accent_soft']};
                 border: 1px solid {COLORS['accent_border']}; border-radius: 7px; padding: 3px 9px; font-size: 10px;
             """)
         else:
-            self.best_badge.setText("همه‌ی مناطق بی‌پاسخ")
+            self.best_badge.setText(tr('همه‌ی مناطق بی‌پاسخ'))
         self._best_ms = best_val
         self.measured.emit()
         self.refresh_btn.setEnabled(True)
@@ -200,16 +202,16 @@ class GameServerGroupCard(QFrame):
         return self._best_ms
 
 GAME_META = [
-    ("Valorant", "target", COLORS["danger"], "شوتر تاکتیکی (Riot)"),
-    ("League of Legends", "shield", COLORS["cyan"], "موبا (Riot)"),
-    ("CS2", "target", COLORS["warning"], "شوتر تاکتیکی (Valve)"),
-    ("Dota 2", "shield", COLORS["purple"], "موبا (Valve)"),
-    ("Fortnite", "gamepad", COLORS["magenta"], "بتل‌رویال (Epic)"),
-    ("Apex Legends", "gamepad", COLORS["success"], "بتل‌رویال (EA)"),
-    ("PUBG", "gamepad", COLORS["blue"], "بتل‌رویال"),
-    ("Call of Duty", "target", COLORS["danger"], "شوتر (Activision)"),
-    ("Overwatch 2", "shield", COLORS["cyan"], "شوتر تیمی (Blizzard)"),
-    ("Rainbow Six", "shield", COLORS["warning"], "شوتر تاکتیکی (Ubisoft)"),
+    ("Valorant", "target", COLORS["danger"], tr('شوتر تاکتیکی (Riot)')),
+    ("League of Legends", "shield", COLORS["cyan"], tr('موبا (Riot)')),
+    ("CS2", "target", COLORS["warning"], tr('شوتر تاکتیکی (Valve)')),
+    ("Dota 2", "shield", COLORS["purple"], tr('موبا (Valve)')),
+    ("Fortnite", "gamepad", COLORS["magenta"], tr('بتل‌رویال (Epic)')),
+    ("Apex Legends", "gamepad", COLORS["success"], tr('بتل‌رویال (EA)')),
+    ("PUBG", "gamepad", COLORS["blue"], tr('بتل‌رویال')),
+    ("Call of Duty", "target", COLORS["danger"], tr('شوتر (Activision)')),
+    ("Overwatch 2", "shield", COLORS["cyan"], tr('شوتر تیمی (Blizzard)')),
+    ("Rainbow Six", "shield", COLORS["warning"], tr('شوتر تاکتیکی (Ubisoft)')),
 ]
 
 class GamePingPage(QWidget):
@@ -219,25 +221,24 @@ class GamePingPage(QWidget):
         outer.setContentsMargins(4, 4, 4, 4)
         outer.setSpacing(14)
         outer.addLayout(SimplePageHeader(
-            "پینگ بازی‌ها",
-            "تأخیر مقصدهای منطقه‌ای تقریبی است و ممکن است با پینگ داخل بازی فرق کند."))
+            tr('پینگ بازی‌ها'),
+            tr('تأخیر مقصدهای منطقه‌ای تقریبی است و ممکن است با پینگ داخل بازی فرق کند.')))
 
         stats_row = QHBoxLayout()
         stats_row.setSpacing(12)
-        stats_row.addWidget(StatChip("gamepad", str(len(GAME_META)), "بازی پایش‌شده", COLORS["magenta"]))
-        self.avg_chip = StatChip("bolt", "...", "میانگین بهترین پینگ", COLORS["cyan"])
+        stats_row.addWidget(StatChip("gamepad", str(len(GAME_META)), tr('بازی پایش‌شده'), COLORS["magenta"]))
+        self.avg_chip = StatChip("bolt", "...", tr('میانگین بهترین پینگ'), COLORS["cyan"])
         stats_row.addWidget(self.avg_chip)
-        self.best_chip = StatChip("target", "...", "بهترین وضعیت", COLORS["primary_lime"])
+        self.best_chip = StatChip("target", "...", tr('بهترین وضعیت'), COLORS["primary_lime"])
         stats_row.addWidget(self.best_chip)
         stats_row.addStretch()
-        retest_all = PillButton("تست مجدد همه", COLORS["hover_subtle"], COLORS["border"],
+        retest_all = PillButton(tr('تست مجدد همه'), COLORS["hover_subtle"], COLORS["border"],
                                  COLORS["primary_text"], COLORS["card_background_elevated"], w=146, h=36, icon="refresh")
         stats_row.addWidget(retest_all)
         outer.addLayout(stats_row)
 
         note = rlabel(
-            "برای بازی‌هایی که IP سرور اختصاصی‌شان به‌خاطر امنیت (Anti-DDoS/Relay) عمومی نیست، "
-            "پینگ به نزدیک‌ترین گره‌ی ثابت شبکه در همان منطقه سنجیده می‌شود.",
+            tr('برای بازی‌هایی که IP سرور اختصاصی‌شان به‌خاطر امنیت (Anti-DDoS/Relay) عمومی نیست، پینگ به نزدیک‌ترین گره‌ی ثابت شبکه در همان منطقه سنجیده می‌شود.'),
             10, COLORS["muted_text"], wrap=True)
         note.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         outer.addWidget(note)
@@ -281,5 +282,5 @@ class GamePingPage(QWidget):
             self.avg_chip.set_value(f"{avg} ms")
             self.best_chip.set_value(f"{best_name} ({best_val} ms)")
         else:
-            self.avg_chip.set_value("بی‌پاسخ")
+            self.avg_chip.set_value(tr('بی‌پاسخ'))
             self.best_chip.set_value("—")

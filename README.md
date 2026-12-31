@@ -12,19 +12,25 @@
 <img src="https://img.shields.io/badge/license-GPLv3-14756c" alt="GPLv3">
 </p>
 
-[Download Windows x64 preview](https://github.com/Routivyx/Routivyx/releases/download/v3.0.0-preview/Routivyx-3.0.0-preview-win64.zip) · [Release notes and SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.0.0-preview)
+[Download Windows x64 preview](https://github.com/Routivyx/Routivyx/releases/download/v3.1.0-preview/Routivyx-3.1.0-preview-win64.zip) · [Release notes and SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.1.0-preview)
 
 Extract the entire ZIP and run `Routivyx.exe` beside `_internal`. This portable build is unsigned.
 
-> **3.0.0 preview for Windows.** Start in limited mode. The desktop UI is Persian (RTL) with partial English translation. Elevated writes and recovery across reboots still need field testing.
+> **3.1.0 preview for Windows.** Start in limited mode. Choose English (LTR) or Persian (RTL) at first launch. Elevated writes and recovery across reboots still need field testing.
 
-![Routivyx DNS Lab with illustrative responses on an Ethernet adapter](docs/lab.png)
+![Routivyx DNS Lab with illustrative responses on an Ethernet adapter](docs/lab-en.png)
 *Sample data. Resolver order will vary by network and time.*
+
+## Switch languages
+
+Open **Settings** with **Ctrl+,**. Select **English** or **فارسی** under the theme choices, quit from the system tray and reopen. For one session, start with `Routivyx.exe --lang=en` or `--lang=fa`. Windows command output and user-defined names retain their original language.
+
+[Explore the English screenshots](https://routivyx.github.io/#tour)
 
 ## Try a comparison
 
 1. Run from source below. Choose limited access and check the adapter in the top bar.
-2. Press **Ctrl+K**, type `benchmark` and press Enter. Choose **شروع مقایسه**. This test leaves Windows DNS unchanged.
+2. Press **Ctrl+K**, type `benchmark` and press Enter. Choose **Start comparison**. This test leaves Windows DNS unchanged.
 3. Look at successful replies first. A resolver answering three times in 25 ms can be more useful than one answering once in 8 ms. Filter results and export visible rows to CSV.
 
 The lab asks each primary IPv4 resolver for A records of `example.com`, `iana.org` and `python.org`. Ties on response count use median latency. Spread is the slowest successful reply minus the fastest. The second server is excluded. Dashboard ping uses ICMP. Neither test establishes answer integrity, privacy or game latency.
@@ -33,11 +39,11 @@ The lab asks each primary IPv4 resolver for A records of `example.com`, `iana.or
 
 | Goal | Where to go | What happens |
 | --- | --- | --- |
-| Keep a shortlist | Catalog · لیست سرورها | Star entries for the dashboard or save custom addresses locally. |
+| Keep a shortlist | DNS servers | Star entries for the dashboard or save custom addresses locally. |
 | Switch manually | Catalog or custom DNS | With admin access, write IPv4 DNS on the selected adapter and check the result. |
-| Undo a switch | Settings · بازیابی DNS قبلی | Restore one previous configuration per adapter. Disconnect instead requests DHCP. |
-| Evaluate automatic selection | Auto DNS · فقط سنجش | Preview scores. Automatic switching is opt-in. |
-| Diagnose a problem | Toolbox · جعبه ابزار | Inspect Wi-Fi, routes, adapter status, traffic, DNS and ping history. |
+| Undo a switch | Settings · Restore previous DNS | Restore one previous configuration per adapter. Disconnect instead requests DHCP. |
+| Evaluate automatic selection | Auto DNS · Test only | Preview scores. Automatic switching is opt-in. |
+| Diagnose a problem | Toolbox | Inspect Wi-Fi, routes, adapter status, traffic, DNS and ping history. |
 
 Automatic selection requires three replies and two consecutive wins. When the current resolver answers all probes, the score must improve by at least 15% and 5 ms. The score includes a quarter of the response spread. Disable auto mode before a lasting manual change.
 
@@ -52,7 +58,8 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m unittest -v
-python main.py --self-test
+python main.py --self-test --lang=en
+python main.py --self-test --lang=fa
 pythonw Routivyx.pyw
 ```
 

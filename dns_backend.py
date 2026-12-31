@@ -25,6 +25,8 @@ dns_backend.py
 QThread/Thread فراخوانی شود.
 """
 
+from i18n import tr
+
 import os
 import re
 import sys
@@ -392,62 +394,62 @@ def is_program_running(mutex_name="Global\\Routivyx_SingleInstance"):
 # name, primary, secondary, category, color, icon, protocol, location, loc_code
 # ---------------------------------------------------------------------------
 DNS_CATALOG = {
-    "elecba":     {"name": "الکترو",         "primary": "78.157.42.100",  "secondary": "78.157.42.101",
-                   "category": "گیمینگ",  "icon": "bolt", "color": "#56CCF2",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "shecba":     {"name": "شکن",            "primary": "178.22.122.100", "secondary": "185.51.200.2",
-                   "category": "دورزدن",  "icon": "shield", "color": "#6FCF97",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "beguzar":    {"name": "بگذر",           "primary": "185.55.226.26",  "secondary": "185.55.225.25",
-                   "category": "دورزدن",  "icon": "shield", "color": "#BB6BD9",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
+    "elecba":     {"name": tr('الکترو'),         "primary": "78.157.42.100",  "secondary": "78.157.42.101",
+                   "category": tr('گیمینگ'),  "icon": "bolt", "color": "#56CCF2",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "shecba":     {"name": tr('شکن'),            "primary": "178.22.122.100", "secondary": "185.51.200.2",
+                   "category": tr('دورزدن'),  "icon": "shield", "color": "#6FCF97",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "beguzar":    {"name": tr('بگذر'),           "primary": "185.55.226.26",  "secondary": "185.55.225.25",
+                   "category": tr('دورزدن'),  "icon": "shield", "color": "#BB6BD9",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
     "quad9":      {"name": "Quad9",          "primary": "9.9.9.9",        "secondary": "149.112.112.112",
-                   "category": "امنیت",   "icon": "lock", "color": "#EB5757",
+                   "category": tr('امنیت'),   "icon": "lock", "color": "#EB5757",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "verisign":   {"name": "Verisign",       "primary": "64.6.64.6",      "secondary": "64.6.65.6",
-                   "category": "دانلود",  "icon": "trend_up", "color": "#2D9CDB",
+                   "category": tr('دانلود'),  "icon": "trend_up", "color": "#2D9CDB",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "ultradns2":  {"name": "UltraDNS (Neustar)", "primary": "156.154.70.2",   "secondary": "156.154.71.2",
-                   "category": "دانلود",  "icon": "trend_up", "color": "#2F80ED",
+                   "category": tr('دانلود'),  "icon": "trend_up", "color": "#2F80ED",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "ntt":        {"name": "NTT",            "primary": "129.250.35.250", "secondary": "129.250.35.251",
-                   "category": "دانلود",  "icon": "trend_up", "color": "#219653",
+                   "category": tr('دانلود'),  "icon": "trend_up", "color": "#219653",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "adguard":    {"name": "AdGuard DNS",    "primary": "94.140.14.14",   "secondary": "94.140.15.15",
-                   "category": "امنیت",   "icon": "shield", "color": "#68BC71",
+                   "category": tr('امنیت'),   "icon": "shield", "color": "#68BC71",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "cleanbrowsing": {"name": "CleanBrowsing", "primary": "185.228.168.9", "secondary": "185.228.169.9",
-                   "category": "امنیت",   "icon": "lock", "color": "#F2994A",
+                   "category": tr('امنیت'),   "icon": "lock", "color": "#F2994A",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "comodo":     {"name": "Comodo Secure DNS", "primary": "8.26.56.26",  "secondary": "8.20.247.20",
-                   "category": "امنیت",   "icon": "shield", "color": "#EB5757",
+                   "category": tr('امنیت'),   "icon": "shield", "color": "#EB5757",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
     "open":       {"name": "OpenDNS",        "primary": "208.67.222.222", "secondary": "208.67.220.220",
-                   "category": "وب",      "icon": "globe", "color": "#F2C94C",
+                   "category": tr('وب'),      "icon": "globe", "color": "#F2C94C",
                    "protocol": "Plain / UDP", "location": "San Francisco, US", "loc_code": "US"},
-    "xbox":       {"name": "DNS ایکس‌باکس",  "primary": "37.220.84.124",  "secondary": "37.220.84.124",
-                   "category": "کنسول",   "icon": "gamepad", "color": "#27AE60",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "hamrahaval": {"name": "همراه اول",      "primary": "208.67.220.200", "secondary": "208.67.222.222",
-                   "category": "موبایل",  "icon": "signal", "color": "#F2994A",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "irancell":   {"name": "ایرانسل",        "primary": "74.82.42.42",    "secondary": "74.82.42.42",
-                   "category": "موبایل",  "icon": "signal", "color": "#EB5757",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "rightel":    {"name": "رایتل",          "primary": "91.239.100.100", "secondary": "89.223.43.71",
-                   "category": "موبایل",  "icon": "signal", "color": "#9B51E0",
-                   "protocol": "Plain / UDP", "location": "تهران، ایران", "loc_code": "IR"},
-    "cloudflare": {"name": "کلادفلر",        "primary": "1.1.1.1",        "secondary": "1.0.0.1",
-                   "category": "وب",      "icon": "cloud", "color": "#F2994A",
+    "xbox":       {"name": tr('DNS ایکس‌باکس'),  "primary": "37.220.84.124",  "secondary": "37.220.84.124",
+                   "category": tr('کنسول'),   "icon": "gamepad", "color": "#27AE60",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "hamrahaval": {"name": tr('همراه اول'),      "primary": "208.67.220.200", "secondary": "208.67.222.222",
+                   "category": tr('موبایل'),  "icon": "signal", "color": "#F2994A",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "irancell":   {"name": tr('ایرانسل'),        "primary": "74.82.42.42",    "secondary": "74.82.42.42",
+                   "category": tr('موبایل'),  "icon": "signal", "color": "#EB5757",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "rightel":    {"name": tr('رایتل'),          "primary": "91.239.100.100", "secondary": "89.223.43.71",
+                   "category": tr('موبایل'),  "icon": "signal", "color": "#9B51E0",
+                   "protocol": "Plain / UDP", "location": tr('تهران، ایران'), "loc_code": "IR"},
+    "cloudflare": {"name": tr('کلادفلر'),        "primary": "1.1.1.1",        "secondary": "1.0.0.1",
+                   "category": tr('وب'),      "icon": "cloud", "color": "#F2994A",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
-    "google":     {"name": "گوگل",           "primary": "8.8.8.8",        "secondary": "8.8.4.4",
-                   "category": "وب",      "icon": "globe", "color": "#4285F4",
+    "google":     {"name": tr('گوگل'),           "primary": "8.8.8.8",        "secondary": "8.8.4.4",
+                   "category": tr('وب'),      "icon": "globe", "color": "#4285F4",
                    "protocol": "Plain / UDP", "location": "Mountain View, US", "loc_code": "US"},
     "controld":   {"name": "ControlD",       "primary": "76.76.2.0",      "secondary": "76.76.10.0",
-                   "category": "دورزدن",  "icon": "shield", "color": "#00C2A8",
+                   "category": tr('دورزدن'),  "icon": "shield", "color": "#00C2A8",
                    "protocol": "Plain / UDP", "location": "Global (Anycast)", "loc_code": None},
-    "yandex":     {"name": "یاندکس",         "primary": "77.88.8.8",      "secondary": "77.88.8.1",
-                   "category": "وب",      "icon": "globe", "color": "#FF4433",
+    "yandex":     {"name": tr('یاندکس'),         "primary": "77.88.8.8",      "secondary": "77.88.8.1",
+                   "category": tr('وب'),      "icon": "globe", "color": "#FF4433",
                    "protocol": "Plain / UDP", "location": "Moscow, RU", "loc_code": None},
 }
 
@@ -571,10 +573,15 @@ def load_custom_dns(*, strict=False):
         for item in entries:
             if not isinstance(item, dict) or not isinstance(item.get("name"), str):
                 raise ValueError("Invalid DNS entry")
-            for key, default in (("category", "سفارشی"), ("icon", "server"), ("color", "#9A6BFF"),
-                                 ("protocol", "Plain / UDP"), ("location", "تعریف‌شده توسط کاربر")):
+            for key, default in (("category", tr('سفارشی')), ("icon", "server"), ("color", "#9A6BFF"),
+                                 ("protocol", "Plain / UDP"), ("location", tr('تعریف‌شده توسط کاربر'))):
                 if not isinstance(item.get(key), str):
                     item[key] = default
+            # Localize built-in metadata from older saves without translating user names.
+            if item["category"] in ("سفارشی", "Custom"):
+                item["category"] = tr("سفارشی")
+            if item["location"] in ("تعریف‌شده توسط کاربر", "User defined"):
+                item["location"] = tr("تعریف‌شده توسط کاربر")
             for field in ("primary", "secondary"):
                 value = item.get(field)
                 if field == "secondary" and not value:
@@ -621,8 +628,8 @@ def add_custom_dns(name, primary, secondary, protocol="Plain / UDP"):
     entries = [e for e in entries if (e.get("name"),e.get("primary")) != (name,primary)]
     entries.insert(0, {
         "name": name, "primary": primary, "secondary": secondary or primary,
-        "category": "سفارشی", "icon": "server", "color": "#9A6BFF",
-        "protocol": protocol, "location": "تعریف‌شده توسط کاربر", "loc_code": None,
+        "category": tr('سفارشی'), "icon": "server", "color": "#9A6BFF",
+        "protocol": protocol, "location": tr('تعریف‌شده توسط کاربر'), "loc_code": None,
     })
     return entries if save_custom_dns(entries) else None
 
@@ -895,38 +902,38 @@ def _write_and_verify(adapter, servers):
     mode, observed = get_dns_mode_and_ips(adapter)
     if (not servers and mode == "dhcp") or (servers and mode == "static" and observed == servers):
         return True, ""
-    return False, "تنظیمات DNS پس از تغییر تأیید نشد."
+    return False, tr('تنظیمات DNS پس از تغییر تأیید نشد.')
 
 
 def _replace_servers(adapter, servers):
     try:
         servers = list(dict.fromkeys(str(ipaddress.IPv4Address(str(s).strip())) for s in servers))
     except (ValueError, TypeError):
-        return False, "نشانی IPv4 نامعتبر است."
+        return False, tr('نشانی IPv4 نامعتبر است.')
     if not adapter or not IS_WINDOWS:
-        return False, "کارت شبکه فعال نیست."
+        return False, tr('کارت شبکه فعال نیست.')
     if not is_admin():
-        return False, "برای تغییر DNS برنامه را با دسترسی مدیر باز کنید."
+        return False, tr('برای تغییر DNS برنامه را با دسترسی مدیر باز کنید.')
     with _dns_lock:
         mode, ips = get_dns_mode_and_ips(adapter)
         if mode not in ("dhcp","static") or (mode=="static" and not ips):
-            return False, "وضعیت فعلی DNS قابل خواندن نیست. تغییری انجام نشد."
+            return False, tr('وضعیت فعلی DNS قابل خواندن نیست. تغییری انجام نشد.')
         old = [] if mode=="dhcp" else ips
         if old == servers:
             return True, ""
         entries = _read_backups()
         if not isinstance(entries,dict):
-            return False, "فایل پشتیبان خوانده نشد."
+            return False, tr('فایل پشتیبان خوانده نشد.')
         prior = entries.copy()
         entries[adapter] = old
         if not store.save_json(_BACKUP, entries):
-            return False, "ثبت پشتیبان ممکن نیست. تغییری انجام نشد."
+            return False, tr('ثبت پشتیبان ممکن نیست. تغییری انجام نشد.')
         ok, error = _write_and_verify(adapter, servers)
         if not ok:
             restored,_ = _write_and_verify(adapter, old)
             if restored and not store.save_json(_BACKUP, prior):
-                return False, "DNS بازگردانده شد اما ثبت پشتیبان قبلی ناموفق بود."
-            status = "وضعیت قبلی بازگردانده شد." if restored else "بازیابی ناموفق بود. DNS را بررسی کنید."
+                return False, tr('DNS بازگردانده شد اما ثبت پشتیبان قبلی ناموفق بود.')
+            status = tr('وضعیت قبلی بازگردانده شد.') if restored else tr('بازیابی ناموفق بود. DNS را بررسی کنید.')
             return False, status + " " + error
         return True, ""
 
@@ -943,7 +950,7 @@ def reset_dns(adapter=None):
 def restore_dns(adapter,expected):
     with _dns_lock:
         if previous_dns(adapter) != expected or not isinstance(expected,list):
-            return False, "پشتیبان تغییر کرده یا در دسترس نیست."
+            return False, tr('پشتیبان تغییر کرده یا در دسترس نیست.')
         return _replace_servers(adapter,expected)
 
 
@@ -1099,10 +1106,10 @@ def get_active_dns_info(adapter=None):
     # ۳) یک DNS دستیِ ناشناخته (کاربر بیرون از برنامه ست کرده) — واقعی است پس
     #    «متصل» محسوب می‌شود، ولی هویتش نامشخص است.
     item = {
-        "name": "DNS نامشخص", "primary": public_ips[0],
+        "name": tr('DNS نامشخص'), "primary": public_ips[0],
         "secondary": public_ips[1] if len(public_ips) > 1 else "",
-        "category": "سفارشی", "icon": "server", "color": "#9A6BFF",
-        "protocol": "Plain / UDP", "location": "ست‌شده روی سیستم", "loc_code": None,
+        "category": tr('سفارشی'), "icon": "server", "color": "#9A6BFF",
+        "protocol": "Plain / UDP", "location": tr('ست‌شده روی سیستم'), "loc_code": None,
         "key": None,
     }
     return {"connected": True, "mode": "static", "ips": public_ips, "key": None, "item": item}
@@ -1215,7 +1222,7 @@ def traceroute(host, max_hops=12, timeout=25):
     """اجرای واقعی و ایمن tracert بدون shell=True."""
     target = str(host or "").strip()
     if not re.match(r"^[A-Za-z0-9.\-:]+$", target):
-        return "آدرس یا دامنه‌ی نامعتبر است."
+        return tr('آدرس یا دامنه‌ی نامعتبر است.')
     if IS_WINDOWS:
         cmd = ["tracert", "-h", str(int(max_hops)), "-w", "800", target]
     else:
@@ -1272,7 +1279,7 @@ def reverse_dns_lookup(ip):
 def flush_dns():
     """پاک‌سازی واقعی کش DNS ویندوز."""
     if not IS_WINDOWS:
-        return False, "این قابلیت فقط روی ویندوز پشتیبانی می‌شود."
+        return False, tr('این قابلیت فقط روی ویندوز پشتیبانی می‌شود.')
     code, out = run_cmd(["ipconfig", "/flushdns"])
     return code == 0, out
 
@@ -1381,4 +1388,4 @@ def clear_hotkeys():
 
 
 # ---------------------------------------------------------------------------
-CURRENT_VERSION = "3.0.0"
+CURRENT_VERSION = "3.1.0"

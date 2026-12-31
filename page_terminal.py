@@ -8,6 +8,8 @@
 کاتالوگ هم یک ترمینال کامل با خروجی زنده در تب دوم هست.
 """
 
+from i18n import tr, ui_direction
+
 import os
 
 from PyQt6.QtWidgets import (
@@ -33,7 +35,7 @@ from netkit import runner as nk_runner
 class TerminalPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
         self._adapter_names = []
         self._current_command = None
         self._field_widgets = {}
@@ -44,13 +46,13 @@ class TerminalPage(QWidget):
         root.setSpacing(10)
 
         self.header = PageHeader(
-            "مرکز فرمان", "همه‌ی دستورهای شبکه‌ی ویندوز، به‌صورت فرم گرافیکی — بدون حفظ‌کردن سوییچ‌ها",
+            tr('مرکز فرمان'), tr('همه‌ی دستورهای شبکه‌ی ویندوز، به‌صورت فرم گرافیکی — بدون حفظ‌کردن سوییچ‌ها'),
             icon="terminal", accent=COLORS["cyan"])
         self.admin_pill = StatusPill("", COLORS["muted_text"])
         self.header.add_action(self.admin_pill)
         root.addWidget(self.header)
 
-        self.tabs = SegmentedTabs(["کتابخانه‌ی دستورها", "ترمینال"], accent=COLORS["cyan"])
+        self.tabs = SegmentedTabs([tr('کتابخانه‌ی دستورها'), tr('ترمینال')], accent=COLORS["cyan"])
         self.tabs.changed.connect(self._on_tab)
         root.addWidget(self.tabs)
 
@@ -76,9 +78,9 @@ class TerminalPage(QWidget):
 
     def _on_admin_state(self, is_admin):
         if is_admin:
-            self.admin_pill.set_state("اجرا با دسترسی ادمین", COLORS["success"])
+            self.admin_pill.set_state(tr('اجرا با دسترسی ادمین'), COLORS["success"])
         else:
-            self.admin_pill.set_state("بدون دسترسی ادمین", COLORS["warning"])
+            self.admin_pill.set_state(tr('بدون دسترسی ادمین'), COLORS["warning"])
         self._is_admin = bool(is_admin)
 
     def _on_adapter_names(self, names):
@@ -97,22 +99,22 @@ class TerminalPage(QWidget):
         row.setSpacing(10)
 
         # ستون راست: جست‌وجو، دسته‌ها و فهرست دستورها
-        left_card = SectionCard("دستورهای موجود", "list", accent=COLORS["cyan"],
-                                subtitle=f"{len(nk_commands.COMMANDS)} دستور آماده در {len(nk_commands.CATEGORIES)} دسته")
+        left_card = SectionCard(tr('دستورهای موجود'), "list", accent=COLORS["cyan"],
+                                subtitle=tr('{} دستور آماده در {} دسته').format(len(nk_commands.COMMANDS), len(nk_commands.CATEGORIES)))
         left_card.setFixedWidth(340)
-        self.command_search = SearchBox("جست‌وجو در دستورها…", COLORS["cyan"])
+        self.command_search = SearchBox(tr('جست‌وجو در دستورها…'), COLORS["cyan"])
         self.command_search.changed.connect(self._filter_commands)
         left_card.body.addWidget(self.command_search)
 
         self.category_combo = style_combobox(StyledComboBox(), COLORS["cyan"], height=34)
-        self.category_combo.addItem("همه‌ی دسته‌ها", "")
+        self.category_combo.addItem(tr('همه‌ی دسته‌ها'), "")
         for key in nk_commands.CATEGORY_ORDER:
             self.category_combo.addItem(nk_commands.CATEGORIES[key], key)
         self.category_combo.currentIndexChanged.connect(lambda _index: self._filter_commands())
         left_card.body.addWidget(self.category_combo)
 
         self.command_list = QListWidget()
-        self.command_list.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.command_list.setLayoutDirection(ui_direction())
         self.command_list.setStyleSheet(f"""
             QListWidget {{
                 background-color: {COLORS['inner_card_background']};
@@ -143,8 +145,8 @@ class TerminalPage(QWidget):
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(10)
 
-        self.form_card = SectionCard("یک دستور را انتخاب کنید", "manage", accent=COLORS["primary_lime"],
-                                     subtitle="از فهرست کنار، دستور موردنظر را انتخاب کنید")
+        self.form_card = SectionCard(tr('یک دستور را انتخاب کنید'), "manage", accent=COLORS["primary_lime"],
+                                     subtitle=tr('از فهرست کنار، دستور موردنظر را انتخاب کنید'))
         self.admin_badge = StatusPill("", COLORS["muted_text"])
         self.admin_badge.hide()
         self.form_card.add_action(self.admin_badge)
@@ -171,7 +173,7 @@ class TerminalPage(QWidget):
         preview_layout.setContentsMargins(11, 8, 11, 8)
         preview_layout.setSpacing(8)
         copy_button = kit.IconButton("copy", 26, COLORS["muted_text"], border=False)
-        copy_button.setToolTip("کپی دستور")
+        copy_button.setToolTip(tr('کپی دستور'))
         copy_button.clicked.connect(self._copy_command)
         preview_layout.addWidget(copy_button, 0)
         preview_layout.addWidget(self.preview, 1)
@@ -179,11 +181,11 @@ class TerminalPage(QWidget):
 
         buttons = QHBoxLayout()
         buttons.setSpacing(8)
-        self.btn_run = primary_button("اجرای دستور", COLORS["primary_lime"], icon="play",
+        self.btn_run = primary_button(tr('اجرای دستور'), COLORS["primary_lime"], icon="play",
                                       width=142, height=38)
         self.btn_run.clicked.connect(self._run_command)
         self.btn_run.setEnabled(False)
-        self.btn_send_terminal = ghost_button("فرستادن به ترمینال", icon="terminal", width=168)
+        self.btn_send_terminal = ghost_button(tr('فرستادن به ترمینال'), icon="terminal", width=168)
         self.btn_send_terminal.clicked.connect(self._send_to_terminal)
         self.btn_send_terminal.setEnabled(False)
         buttons.addStretch(1)
@@ -192,8 +194,8 @@ class TerminalPage(QWidget):
         self.form_card.body.addLayout(buttons)
         right_layout.addWidget(self.form_card)
 
-        output_card = SectionCard("خروجی", "file", accent=COLORS["blue"])
-        self.output = OutputConsole("خروجی دستور اینجا نمایش داده می‌شود…", height=130)
+        output_card = SectionCard(tr('خروجی'), "file", accent=COLORS["blue"])
+        self.output = OutputConsole(tr('خروجی دستور اینجا نمایش داده می‌شود…'), height=130)
         output_card.body.addWidget(self.output, 1)
         right_layout.addWidget(output_card, 1)
         row.addWidget(right, 1)
@@ -237,7 +239,7 @@ class TerminalPage(QWidget):
                 item.setForeground(QColor(COLORS["warning"]))
             self.command_list.addItem(item)
         self.command_list.blockSignals(False)
-        self.form_card.set_subtitle(f"{len(matches)} دستور مطابق جست‌وجو")
+        self.form_card.set_subtitle(tr('{} دستور مطابق جست‌وجو').format(len(matches)))
 
     def _on_list_row(self, row):
         if 0 <= row < len(self._visible_commands):
@@ -261,7 +263,7 @@ class TerminalPage(QWidget):
         self.fields_layout.addLayout(right_hug(category_label))
 
         if command["admin"]:
-            self.admin_badge.set_state("نیازمند دسترسی ادمین", COLORS["warning"])
+            self.admin_badge.set_state(tr('نیازمند دسترسی ادمین'), COLORS["warning"])
             self.admin_badge.show()
         else:
             self.admin_badge.hide()
@@ -309,7 +311,7 @@ class TerminalPage(QWidget):
 
     def _build_current(self):
         if not self._current_command:
-            return "", "دستوری انتخاب نشده است."
+            return "", tr('دستوری انتخاب نشده است.')
         return nk_commands.build(self._current_command, self._collect_values())
 
     def _update_preview(self):
@@ -328,7 +330,7 @@ class TerminalPage(QWidget):
             toast(self, error, "warn")
             return
         QGuiApplication.clipboard().setText(line)
-        toast(self, "دستور در کلیپ‌بورد کپی شد.", "ok")
+        toast(self, tr('دستور در کلیپ‌بورد کپی شد.'), "ok")
 
     def _send_to_terminal(self):
         line, error = self._build_current()
@@ -346,14 +348,13 @@ class TerminalPage(QWidget):
             toast(self, error, "warn")
             return
         if command["admin"] and not getattr(self, "_is_admin", False):
-            if not confirm(self, "نیاز به دسترسی ادمین",
-                           "این دستور برای کار کردن به دسترسی مدیر سیستم نیاز دارد و احتمالاً "
-                           "با خطای «Access denied» برمی‌گردد. باز هم اجرا شود؟"):
+            if not confirm(self, tr('نیاز به دسترسی ادمین'),
+                           tr('این دستور برای کار کردن به دسترسی مدیر سیستم نیاز دارد و احتمالاً با خطای «Access denied» برمی‌گردد. باز هم اجرا شود؟')):
                 return
 
         self.output.clear()
         self.output.append_line(f"$ {line}", "cmd")
-        self.output.set_status("در حال اجرا…")
+        self.output.set_status(tr('در حال اجرا…'))
         self.btn_run.setEnabled(False)
 
         runner_fn = nk_runner.run_ps if command["shell"] == "ps" else nk_runner.run
@@ -369,24 +370,24 @@ class TerminalPage(QWidget):
         if text:
             self.output.append_block(text, "info" if code == 0 else "warn")
         if code == 0:
-            self.output.set_status("اجرا با موفقیت تمام شد.", "ok")
+            self.output.set_status(tr('اجرا با موفقیت تمام شد.'), "ok")
         else:
-            self.output.append_line(f"— کد خروج: {code}", "error")
-            self.output.set_status("دستور با خطا تمام شد.", "error")
+            self.output.append_line(tr('— کد خروج: {}').format(code), "error")
+            self.output.set_status(tr('دستور با خطا تمام شد.'), "error")
 
     # ------------------------------------------------------ تب ۲: ترمینال
     def _build_terminal_panel(self):
         body, layout = kit.page_body()
 
-        card = SectionCard("ترمینال داخلی", "terminal", accent=COLORS["primary_lime"],
-                           subtitle="هر دستوری که در CMD یا PowerShell می‌زنید، اینجا با خروجی زنده")
+        card = SectionCard(tr('ترمینال داخلی'), "terminal", accent=COLORS["primary_lime"],
+                           subtitle=tr('هر دستوری که در CMD یا PowerShell می‌زنید، اینجا با خروجی زنده'))
 
         self.shell_combo = style_combobox(StyledComboBox(), COLORS["primary_lime"], height=34)
         self.shell_combo.addItem("PowerShell", "ps")
         self.shell_combo.addItem("Command Prompt", "cmd")
         self.shell_combo.setFixedWidth(170)
         card.actions.addWidget(self.shell_combo)
-        clear_button = ghost_button("پاک‌کردن", icon="trash", width=104)
+        clear_button = ghost_button(tr('پاک‌کردن'), icon="trash", width=104)
         clear_button.clicked.connect(lambda: self.terminal_output.clear())
         card.add_action(clear_button)
 
@@ -394,7 +395,7 @@ class TerminalPage(QWidget):
         card.body.addLayout(right_hug(self.cwd_label))
 
         self.terminal_output = OutputConsole(
-            "دستور را در کادر پایین بنویسید و Enter بزنید…", height=200, toolbar=False)
+            tr('دستور را در کادر پایین بنویسید و Enter بزنید…'), height=200, toolbar=False)
         card.body.addWidget(self.terminal_output, 1)
 
         input_row = QHBoxLayout()
@@ -403,9 +404,9 @@ class TerminalPage(QWidget):
                                           height=38, ltr=True)
         self.terminal_input.returnPressed.connect(self._run_terminal)
         self.terminal_input.installEventFilter(self)
-        run_button = primary_button("اجرا", COLORS["primary_lime"], icon="play", width=104, height=38)
+        run_button = primary_button(tr('اجرا'), COLORS["primary_lime"], icon="play", width=104, height=38)
         run_button.clicked.connect(self._run_terminal)
-        self.btn_terminal_stop = danger_button("توقف", icon="stop", width=96, height=38)
+        self.btn_terminal_stop = danger_button(tr('توقف'), icon="stop", width=96, height=38)
         self.btn_terminal_stop.clicked.connect(self._stop_terminal)
         self.btn_terminal_stop.setEnabled(False)
         input_row.addWidget(self.terminal_input, 1)
@@ -413,8 +414,7 @@ class TerminalPage(QWidget):
         input_row.addWidget(run_button, 0)
         card.body.addLayout(input_row)
 
-        hint = rlabel("راهنما: با ↑ و ↓ در تاریخچه‌ی دستورها جابه‌جا شوید · "
-                      "cd برای تغییر پوشه پشتیبانی می‌شود · clear برای پاک‌کردن صفحه",
+        hint = rlabel(tr('راهنما: با ↑ و ↓ در تاریخچه‌ی دستورها جابه‌جا شوید · cd برای تغییر پوشه پشتیبانی می‌شود · clear برای پاک‌کردن صفحه'),
                       10, COLORS["muted_text"])
         card.body.addLayout(right_hug(hint))
         layout.addWidget(card, 1)
@@ -493,7 +493,7 @@ class TerminalPage(QWidget):
             self.cwd_label.setText(path)
             self.terminal_output.append_line(f"{self._cwd}>", "dim")
         else:
-            self.terminal_output.append_line(f"مسیر پیدا نشد: {path}", "error")
+            self.terminal_output.append_line(tr('مسیر پیدا نشد: {}').format(path), "error")
 
     def _read_process_output(self):
         if not self._process:
@@ -507,15 +507,15 @@ class TerminalPage(QWidget):
     def _on_process_finished(self, exit_code, _status):
         self.btn_terminal_stop.setEnabled(False)
         kind = "dim" if exit_code == 0 else "error"
-        self.terminal_output.append_line(f"— پایان (کد {exit_code})", kind)
+        self.terminal_output.append_line(tr('— پایان (کد {})').format(exit_code), kind)
         self._process = None
 
     def _on_process_error(self, _error):
         self.btn_terminal_stop.setEnabled(False)
-        self.terminal_output.append_line("اجرای دستور ممکن نشد — نام دستور را بررسی کنید.", "error")
+        self.terminal_output.append_line(tr('اجرای دستور ممکن نشد — نام دستور را بررسی کنید.'), "error")
 
     def _stop_terminal(self):
         if self._process:
             self._process.kill()
-            self.terminal_output.append_line("— دستور متوقف شد.", "warn")
+            self.terminal_output.append_line(tr('— دستور متوقف شد.'), "warn")
             self.btn_terminal_stop.setEnabled(False)

@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی Wi-Fi: اتصال فعلی، شبکه‌های اطراف و پروفایل‌های ذخیره‌شده."""
 
+from i18n import tr, ui_direction
+
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices
@@ -32,20 +34,20 @@ def signal_color(percent):
 class WifiPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.setLayoutDirection(ui_direction())
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(10)
 
         self.header = PageHeader(
-            "شبکه‌ی بی‌سیم", "اتصال فعلی، شبکه‌های اطراف و مدیریت پروفایل‌ها",
+            tr('شبکه‌ی بی‌سیم'), tr('اتصال فعلی، شبکه‌های اطراف و مدیریت پروفایل‌ها'),
             icon="wifi", accent=COLORS["cyan"])
-        refresh = self.header.add_action(ghost_button("بروزرسانی", icon="refresh", width=118))
+        refresh = self.header.add_action(ghost_button(tr('بروزرسانی'), icon="refresh", width=118))
         refresh.clicked.connect(lambda: (self.reload, self.scan, self.reload_profiles)[self.tabs.current()]())
         root.addWidget(self.header)
 
-        self.tabs = SegmentedTabs(["وضعیت فعلی", "شبکه‌های اطراف", "پروفایل‌های ذخیره‌شده"],
+        self.tabs = SegmentedTabs([tr('وضعیت فعلی'), tr('شبکه‌های اطراف'), tr('پروفایل‌های ذخیره‌شده')],
                                    accent=COLORS["cyan"])
         self.tabs.changed.connect(self._on_tab)
         root.addWidget(self.tabs)
@@ -79,16 +81,16 @@ class WifiPage(QWidget):
 
         tiles = QHBoxLayout()
         tiles.setSpacing(9)
-        self.tile_ssid = StatTile("شبکه‌ی متصل", "—", COLORS["cyan"], "wifi")
-        self.tile_signal = StatTile("قدرت سیگنال", "—", COLORS["primary_lime"], "signal", suffix="٪")
-        self.tile_band = StatTile("باند", "—", COLORS["purple"], "activity")
-        self.tile_channel = StatTile("کانال", "—", COLORS["magenta"], "target")
+        self.tile_ssid = StatTile(tr('شبکه‌ی متصل'), "—", COLORS["cyan"], "wifi")
+        self.tile_signal = StatTile(tr('قدرت سیگنال'), "—", COLORS["primary_lime"], "signal", suffix=tr('٪'))
+        self.tile_band = StatTile(tr('باند'), "—", COLORS["purple"], "activity")
+        self.tile_channel = StatTile(tr('کانال'), "—", COLORS["magenta"], "target")
         for tile in (self.tile_ssid, self.tile_signal, self.tile_band, self.tile_channel):
             tiles.addWidget(tile, 1)
         layout.addLayout(tiles)
 
-        card = SectionCard("جزئیات اتصال بی‌سیم", "info", accent=COLORS["cyan"])
-        self.status_pill = StatusPill("در حال بررسی…", COLORS["muted_text"])
+        card = SectionCard(tr('جزئیات اتصال بی‌سیم'), "info", accent=COLORS["cyan"])
+        self.status_pill = StatusPill(tr('در حال بررسی…'), COLORS["muted_text"])
         card.add_action(self.status_pill)
         self.status_grid = KeyValueGrid(columns=2)
         grid = self.status_grid.layout()
@@ -99,7 +101,7 @@ class WifiPage(QWidget):
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        disconnect = danger_button("قطع اتصال Wi-Fi", icon="power", width=158)
+        disconnect = danger_button(tr('قطع اتصال Wi-Fi'), icon="power", width=158)
         self.disconnect_button = disconnect
         disconnect.setEnabled(False)
         disconnect.clicked.connect(self._disconnect)
@@ -109,10 +111,10 @@ class WifiPage(QWidget):
         layout.addWidget(card)
 
         self.details = card
-        self.notice = rlabel("در حال بررسی کارت بی‌سیم…", 13, COLORS["secondary_text"], wrap=True)
+        self.notice = rlabel(tr('در حال بررسی کارت بی‌سیم…'), 13, COLORS["secondary_text"], wrap=True)
         self.notice.setMinimumHeight(52)
         layout.addWidget(self.notice)
-        self.location = ghost_button("تنظیمات مکان ویندوز", width=190)
+        self.location = ghost_button(tr('تنظیمات مکان ویندوز'), width=190)
         self.location.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("ms-settings:privacy-location")))
         layout.addWidget(self.location)
         self.location.hide()
@@ -128,7 +130,7 @@ class WifiPage(QWidget):
             return
         self._checking = True
         self.disconnect_button.setEnabled(False)
-        self.status_pill.set_state("در حال بررسی…", COLORS["muted_text"])
+        self.status_pill.set_state(tr('در حال بررسی…'), COLORS["muted_text"])
         run_task(self, nk_wifi.current_connection, on_done=self._on_current,
                  on_error=lambda _: self._on_current({"error":"unknown"}))
 
@@ -138,11 +140,11 @@ class WifiPage(QWidget):
         self.interface = info.get("interface")
         error = info.get("error")
         message = {
-            "location": "ویندوز دسترسی به مشخصات شبکه و اسکن را بسته است. برای دیدن نام شبکه و سیگنال، دسترسی مکان را فعال کنید و بروزرسانی را بزنید.",
-            "service": "سرویس WLAN AutoConfig اجرا نمی‌شود. وضعیت آن را در Services بررسی کنید.",
-            "missing": "رابط بی‌سیم فعالی پیدا نشد. فعال بودن کارت و نصب درایور را بررسی کنید.",
-            "unknown": "خواندن وضعیت وای‌فای ممکن نشد. دسترسی و وضعیت کارت را بررسی کنید.",
-        }.get(error, "" if ssid else "اتصال بی‌سیم گزارش نشد. شبکه‌های اطراف را بررسی کنید.")
+            "location": tr('ویندوز دسترسی به مشخصات شبکه و اسکن را بسته است. برای دیدن نام شبکه و سیگنال، دسترسی مکان را فعال کنید و بروزرسانی را بزنید.'),
+            "service": tr('سرویس WLAN AutoConfig اجرا نمی‌شود. وضعیت آن را در Services بررسی کنید.'),
+            "missing": tr('رابط بی‌سیم فعالی پیدا نشد. فعال بودن کارت و نصب درایور را بررسی کنید.'),
+            "unknown": tr('خواندن وضعیت وای‌فای ممکن نشد. دسترسی و وضعیت کارت را بررسی کنید.'),
+        }.get(error, "" if ssid else tr('اتصال بی‌سیم گزارش نشد. شبکه‌های اطراف را بررسی کنید.'))
         self.notice.setText(message)
         self.notice.setVisible(bool(message))
         self.location.setVisible(error == "location")
@@ -156,12 +158,12 @@ class WifiPage(QWidget):
         self.tile_signal.set_value(signal, signal_color(signal) if signal is not None else None)
         self.tile_band.set_value(info.get("band"))
         self.tile_channel.set_value(info.get("channel"))
-        self.status_pill.set_state("متصل" if ssid else "اطلاعات کارت",
+        self.status_pill.set_state(tr('متصل') if ssid else tr('اطلاعات کارت'),
                                    COLORS["success"] if ssid else COLORS["muted_text"])
-        fields = [("کارت شبکه","interface"),("مدل","device"),("وضعیت کارت","status"),
-                  ("نشانی IPv4","address"),("دسترسی IPv4","ipv4"),("دسته شبکه","category"),
-                  ("نام شبکه","ssid"),("نقطه دسترسی","bssid"),("استاندارد","radio"),
-                  ("احراز هویت","auth"),("دریافت (Mbps)","rx"),("ارسال (Mbps)","tx")]
+        fields = [(tr('کارت شبکه'),"interface"),(tr('مدل'),"device"),(tr('وضعیت کارت'),"status"),
+                  (tr('نشانی IPv4'),"address"),(tr('دسترسی IPv4'),"ipv4"),(tr('دسته شبکه'),"category"),
+                  (tr('نام شبکه'),"ssid"),(tr('نقطه دسترسی'),"bssid"),(tr('استاندارد'),"radio"),
+                  (tr('احراز هویت'),"auth"),(tr('دریافت (Mbps)'),"rx"),(tr('ارسال (Mbps)'),"tx")]
         pairs = [(label, _category_label(info[k]) if k=="category" else str(info[k]))
                  for label,k in fields if info.get(k)]
         self.status_grid.set_pairs(pairs)
@@ -173,8 +175,8 @@ class WifiPage(QWidget):
         self.details.setVisible(bool(pairs))
 
     def _disconnect(self):
-        if not confirm(self, "قطع اتصال بی‌سیم", "اتصال Wi-Fi فعلی قطع شود؟", danger=True,
-                       confirm_text="قطع کن"):
+        if not confirm(self, tr('قطع اتصال بی‌سیم'), tr('اتصال Wi-Fi فعلی قطع شود؟'), danger=True,
+                       confirm_text=tr('قطع کن')):
             return
         run_task(self, lambda interface=self.interface: nk_wifi.disconnect(interface), on_done=self._on_action_result,
                  on_error=lambda message: self._on_action_result((False, message)))
@@ -183,9 +185,9 @@ class WifiPage(QWidget):
     def _build_scan_panel(self):
         body, layout = kit.page_body()
 
-        card = SectionCard("شبکه‌های قابل مشاهده", "radar", accent=COLORS["purple"],
-                           subtitle="کانال و باند هر شبکه — برای پیداکردن کانال شلوغ و تغییر آن روی مودم")
-        scan_button = card.add_action(primary_button("اسکن مجدد", COLORS["purple"],
+        card = SectionCard(tr('شبکه‌های قابل مشاهده'), "radar", accent=COLORS["purple"],
+                           subtitle=tr('کانال و باند هر شبکه — برای پیداکردن کانال شلوغ و تغییر آن روی مودم'))
+        scan_button = card.add_action(primary_button(tr('اسکن مجدد'), COLORS["purple"],
                                                       icon="refresh", width=126))
         scan_button.clicked.connect(self.scan)
         self.scan_progress = ProgressStrip(COLORS["purple"])
@@ -194,18 +196,17 @@ class WifiPage(QWidget):
         self.scan_message = rlabel("", 12, COLORS["warning"], wrap=True)
         card.body.addWidget(self.scan_message)
         self.scan_table = DataTable([
-            ("نام شبکه", 0), ("سیگنال", 104), ("کیفیت", 104), ("امنیت", 110),
-            ("کانال", 84), ("باند", 96), ("BSSID", 168), ("ذخیره‌شده", 104),
+            (tr('نام شبکه'), 0), (tr('سیگنال'), 104), (tr('کیفیت'), 104), (tr('امنیت'), 110),
+            (tr('کانال'), 84), (tr('باند'), 96), ("BSSID", 168), (tr('ذخیره‌شده'), 104),
         ], accent=COLORS["purple"])
         self.scan_table.setMinimumHeight(320)
         card.body.addWidget(self.scan_table, 1)
 
-        connect_button = primary_button("اتصال به شبکه‌ی انتخاب‌شده", COLORS["purple"],
+        connect_button = primary_button(tr('اتصال به شبکه‌ی انتخاب‌شده'), COLORS["purple"],
                                          icon="bolt", width=222)
         connect_button.clicked.connect(self._connect_selected)
         card.body.addLayout(kit.button_row(connect_button))
-        hint = rlabel("اتصال فقط به شبکه‌هایی ممکن است که پروفایلشان قبلاً روی ویندوز ذخیره شده باشد؛ "
-                      "برای شبکه‌ی تازه یک‌بار از خود ویندوز وصل شوید تا رمز ذخیره شود.",
+        hint = rlabel(tr('اتصال فقط به شبکه‌هایی ممکن است که پروفایلشان قبلاً روی ویندوز ذخیره شده باشد؛ برای شبکه‌ی تازه یک‌بار از خود ویندوز وصل شوید تا رمز ذخیره شود.'),
                       10, COLORS["muted_text"], wrap=True)
         card.body.addWidget(hint)
         layout.addWidget(card, 1)
@@ -219,16 +220,16 @@ class WifiPage(QWidget):
 
     def _on_scan(self, networks):
         self.scan_progress.stop()
-        self.scan_message.setText("شبکه‌ای گزارش نشد. روشن بودن وای‌فای و مجوز مکان در تب وضعیت فعلی را بررسی کنید.")
+        self.scan_message.setText(tr('شبکه‌ای گزارش نشد. روشن بودن وای‌فای و مجوز مکان در تب وضعیت فعلی را بررسی کنید.'))
         self.scan_message.setVisible(not networks)
         rows, payloads, colors = [], [], {}
         for index, network in enumerate(networks or []):
             rows.append([
-                network["ssid"], f"{network['signal']}٪",
+                network["ssid"], tr('{}٪').format(network['signal']),
                 nk_wifi.signal_quality(network["signal"]),
-                network["auth"] or "نامشخص", network["channel"] or "—",
+                network["auth"] or tr('نامشخص'), network["channel"] or "—",
                 network["band"] or "—", network["bssid"] or "—",
-                "بله" if network["saved"] else "خیر",
+                tr('بله') if network["saved"] else tr('خیر'),
             ])
             payloads.append(network)
             colors[(index, 1)] = signal_color(network["signal"])
@@ -240,10 +241,10 @@ class WifiPage(QWidget):
     def _connect_selected(self):
         network = self.scan_table.selected_payload()
         if not network:
-            toast(self, "اول یک شبکه را از جدول انتخاب کنید.", "warn")
+            toast(self, tr('اول یک شبکه را از جدول انتخاب کنید.'), "warn")
             return
         if not network["saved"]:
-            toast(self, "پروفایل این شبکه ذخیره نشده — یک‌بار از خود ویندوز وصل شوید.", "warn")
+            toast(self, tr('پروفایل این شبکه ذخیره نشده — یک‌بار از خود ویندوز وصل شوید.'), "warn")
             return
         run_task(self, nk_wifi.connect, network["ssid"], on_done=self._on_action_result,
                  on_error=lambda message: self._on_action_result((False, message)))
@@ -253,24 +254,24 @@ class WifiPage(QWidget):
         body, layout = kit.page_body()
 
         card = SectionCard(
-            "شبکه‌های ذخیره‌شده", "key", accent=COLORS["magenta"],
-            subtitle="پروفایل‌ها و نوع اتصال بدون نمایش گذرواژه")
-        self.profile_search = SearchBox("جست‌وجوی نام شبکه…", COLORS["magenta"], width=230)
+            tr('شبکه‌های ذخیره‌شده'), "key", accent=COLORS["magenta"],
+            subtitle=tr('پروفایل‌ها و نوع اتصال بدون نمایش گذرواژه'))
+        self.profile_search = SearchBox(tr('جست‌وجوی نام شبکه…'), COLORS["magenta"], width=230)
         self.profile_search.changed.connect(lambda text: self.profile_table.filter(text))
         card.actions.addWidget(self.profile_search)
         self.profile_progress = ProgressStrip(COLORS["magenta"])
         card.body.addWidget(self.profile_progress)
 
         self.profile_table = DataTable([
-            ("نام شبکه", 0), ("نوع احراز هویت", 168), ("رمزنگاری", 132), ("حالت اتصال", 124),
+            (tr('نام شبکه'), 0), (tr('نوع احراز هویت'), 168), (tr('رمزنگاری'), 132), (tr('حالت اتصال'), 124),
         ], accent=COLORS["magenta"])
         self.profile_table.setMinimumHeight(320)
         card.body.addWidget(self.profile_table, 1)
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        copy_button = ghost_button("خروجی CSV", icon="copy", width=130)
-        delete_button = danger_button("حذف پروفایل", icon="trash", width=132)
+        copy_button = ghost_button(tr('خروجی CSV'), icon="copy", width=130)
+        delete_button = danger_button(tr('حذف پروفایل'), icon="trash", width=132)
         copy_button.clicked.connect(lambda:self.profile_table.export_csv("wifi.csv"))
         delete_button.clicked.connect(self._delete_profile)
         actions.addStretch(1)
@@ -294,7 +295,7 @@ class WifiPage(QWidget):
         rows, payloads = [], []
         for profile in getattr(self, "_profiles", []):
             rows.append([profile["name"], profile["auth"], profile["encryption"],
-                         "خودکار" if profile["mode"] == "auto" else "دستی"])
+                         tr('خودکار') if profile["mode"] == "auto" else tr('دستی')])
             payloads.append(profile)
         self.profile_table.set_rows(rows, payloads)
         self.profile_table.filter(self.profile_search.text())
@@ -302,11 +303,11 @@ class WifiPage(QWidget):
     def _delete_profile(self):
         profile = self.profile_table.selected_payload()
         if not profile:
-            toast(self, "اول یک شبکه را انتخاب کنید.", "warn")
+            toast(self, tr('اول یک شبکه را انتخاب کنید.'), "warn")
             return
-        if not confirm(self, "حذف پروفایل Wi-Fi",
-                       f"پروفایل «{profile['name']}» حذف شود؟ رمز ذخیره‌شده هم پاک می‌شود.",
-                       danger=True, confirm_text="حذف"):
+        if not confirm(self, tr('حذف پروفایل Wi-Fi'),
+                       tr('پروفایل «{}» حذف شود؟ رمز ذخیره‌شده هم پاک می‌شود.').format(profile['name']),
+                       danger=True, confirm_text=tr('حذف')):
             return
         run_task(self, nk_wifi.delete_profile, profile["name"], on_done=self._on_profile_deleted,
                  on_error=lambda message: self._on_profile_deleted((False, message)))
@@ -323,5 +324,5 @@ class WifiPage(QWidget):
 
 
 def _category_label(value):
-    return {"Private": "خصوصی", "Public": "عمومی", "DomainAuthenticated": "دامنه"}.get(
+    return {"Private": tr('خصوصی'), "Public": tr('عمومی'), "DomainAuthenticated": tr('دامنه')}.get(
         str(value), str(value) or "—")

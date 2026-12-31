@@ -9,6 +9,8 @@
 به تجزیه‌ی متنیِ محتاطانه برمی‌گردیم.
 """
 
+from i18n import tr
+
 import json
 import locale
 import os
@@ -96,7 +98,7 @@ def run(command, timeout=DEFAULT_TIMEOUT, shell=True, cwd=None):
         )
         return result.returncode, _decode(result.stdout).replace("\r\n", "\n")
     except subprocess.TimeoutExpired:
-        return -2, f"⏱ مهلت اجرا ({timeout}s) تمام شد."
+        return -2, tr('⏱ مهلت اجرا ({}s) تمام شد.').format(timeout)
     except Exception as exc:  # noqa: BLE001 — عمداً همه‌گیر: هیچ دستوری نباید UI را بیندازد
         return -1, f"{type(exc).__name__}: {exc}"
 
@@ -105,7 +107,7 @@ def run_ps(script, timeout=DEFAULT_TIMEOUT):
     """یک اسکریپت PowerShell را با پروفایل خاموش اجرا می‌کند."""
     exe = powershell_exe()
     if not exe:
-        return -1, "PowerShell در دسترس نیست."
+        return -1, tr('PowerShell در دسترس نیست.')
     # $OutputEncoding + کدپیج کنسول را روی UTF-8 می‌بندیم تا _decode همیشه
     # مسیر اول (utf-8) را بگیرد و کاراکترهای فارسی/یونیکد سالم برسند.
     prelude = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'; "
@@ -247,7 +249,7 @@ def stream(command, on_line, timeout=120, shell=True):
             on_line(_decode(raw).rstrip("\r\n"))
             if time.time() - started > timeout:
                 proc.kill()
-                on_line(f"⏱ مهلت اجرا ({timeout}s) تمام شد.")
+                on_line(tr('⏱ مهلت اجرا ({}s) تمام شد.').format(timeout))
                 break
     finally:
         try:

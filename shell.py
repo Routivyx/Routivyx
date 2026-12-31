@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """پوسته‌ی اصلی پنجره: Sidebar، TopBar، CustomTitleBar، دیالوگ‌های Admin/Connecting."""
 
+from i18n import tr, ui_direction, leading_edge, TEXT_ALIGN
+
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QMenu,
     QPushButton, QSizePolicy, QVBoxLayout, QWidget
@@ -19,7 +21,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import add_shadow, make_scroll_area, pick_font, qc, rlabel
 import nav_registry as nav
 from widgets_basic import AvatarBadge, Icon, LogoWidget, NeuralOrbWidget
@@ -49,7 +51,7 @@ class SidebarNavItem(QFrame):
         lay.addWidget(self._indicator, 0, Qt.AlignmentFlag.AlignVCenter)
 
         self.icon = Icon(icon_name, 16, COLORS["secondary_text"])
-        self.text_lbl = QLabel(tr(label))
+        self.text_lbl = QLabel(label)
         self.text_lbl.setStyleSheet("font-size: 12.5px; font-weight: 500; background: transparent; border: none;")
         lay.addWidget(self.icon, 0, Qt.AlignmentFlag.AlignVCenter)
         lay.addWidget(self.text_lbl, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -90,15 +92,15 @@ class SidebarNavItem(QFrame):
 def _nav_section_header(text):
     """تیتر بخش در سایدبار با ارتفاع کافی تا متن فارسی هرگز بریده نشود."""
     host = QWidget()
-    host.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    host.setLayoutDirection(ui_direction())
     host.setFixedHeight(30)
     host.setStyleSheet("background: transparent;")
     lay = QHBoxLayout(host)
     lay.setContentsMargins(8, 10, 8, 2)
     lay.setSpacing(8)
 
-    label = QLabel(tr(text))
-    label.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    label = QLabel(text)
+    label.setLayoutDirection(ui_direction())
     label.setStyleSheet(
         f"color: {COLORS['muted_text']}; font-size: 10.5px; font-weight: 700; "
         f"background: transparent; border: none;")
@@ -160,11 +162,11 @@ class Sidebar(QFrame):
         title_col.setSpacing(1)
         t = QLabel("Routivyx")
         t.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        t.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        t.setAlignment(leading_edge() | Qt.AlignmentFlag.AlignVCenter)
         t.setStyleSheet(f"color: {COLORS['primary_text']}; font-size: 16.5px; font-weight: 800; background: transparent;")
         s_row = QHBoxLayout()
         s_row.setSpacing(6)
-        s = QLabel("روتیویکس")
+        s = QLabel(tr('روتیویکس'))
         s.setStyleSheet(f"color: {COLORS['secondary_text']}; font-size: 10.5px; font-weight: 600; background: transparent;")
         ver = QLabel(f"v{backend.CURRENT_VERSION}")
         ver.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
@@ -241,11 +243,11 @@ class Sidebar(QFrame):
         bottom_row.addWidget(settings_btn, 1)
 
         for icon_name, tip, handler in [
-            ("info", "درباره", lambda: self._show_about()),
-            ("exit", "خروج", lambda: QApplication.instance().quit()),
+            ("info", tr('درباره'), lambda: self._show_about()),
+            ("exit", tr('خروج'), lambda: QApplication.instance().quit()),
         ]:
             b = IconButton(icon_name, 36, COLORS["secondary_text"],
-                            hover_bg=qc(COLORS["danger"], 28).name(QColor.NameFormat.HexArgb) if tip == "خروج" else COLORS["hover_subtle"])
+                            hover_bg=qc(COLORS["danger"], 28).name(QColor.NameFormat.HexArgb) if tip == tr('خروج') else COLORS["hover_subtle"])
             b.setToolTip(tip)
             b.clicked.connect(handler)
             bottom_row.addWidget(b)
@@ -319,7 +321,7 @@ class AdapterSelector(QPushButton):
         self._menu.clear()
         if not adapters:
             self.icon_lbl.setPixmap(self._eth_icon)
-            self.text_lbl.setText("آداپتور فعالی یافت نشد")
+            self.text_lbl.setText(tr('آداپتور فعالی یافت نشد'))
             self.setToolTip("")
             self._enabled_real = False
             return
@@ -329,7 +331,7 @@ class AdapterSelector(QPushButton):
             action.triggered.connect(lambda checked=False, name=a["name"]: self._select(name))
         match = next((a for a in adapters if a["name"] == current_name), None)
         if match is None and current_name:
-            self.text_lbl.setText("کارت انتخاب‌شده غیرفعال است")
+            self.text_lbl.setText(tr('کارت انتخاب‌شده غیرفعال است'))
             self.setToolTip(current_name)
             return
         match = match or adapters[0]
@@ -378,7 +380,7 @@ class TopBar(QWidget):
                 background-color: {COLORS['card_background']};
                 border: 1px solid {COLORS['border']};
                 border-radius: 10px;
-                text-align: right;
+                text-align: {TEXT_ALIGN};
             }}
             QPushButton:hover {{
                 border: 1px solid {COLORS['border_hover']};
@@ -406,7 +408,7 @@ class TopBar(QWidget):
         sb_lay.addWidget(kbd, 0, Qt.AlignmentFlag.AlignVCenter)
         self.search_btn.clicked.connect(self.search_clicked.emit)
         lay.addWidget(self.search_btn, 1)
-        self.search_btn.setToolTip("Ctrl+K   جست‌وجو  •  Ctrl+B   نوار کناری  •  Ctrl+Tab   صفحه بعد")
+        self.search_btn.setToolTip(tr('Ctrl+K   جست‌وجو  •  Ctrl+B   نوار کناری  •  Ctrl+Tab   صفحه بعد'))
 
         lay.addStretch()
 
@@ -493,10 +495,9 @@ class TopBar(QWidget):
         except Exception:
             info = {"enabled": False}
         if info.get("enabled") and info.get("server"):
-            self.proxy_lbl.setText(f"پروکسی سیستم فعال: {info['server']}")
+            self.proxy_lbl.setText(tr('پروکسی سیستم فعال: {}').format(info['server']))
             self.proxy_pill.setToolTip(
-                f"یک پروکسی سیستمی روی ویندوز تنظیم شده است ({info['server']}).\n"
-                "این می‌تواند روی مسیر ترافیک و DNS شما اثر بگذارد.")
+                tr('یک پروکسی سیستمی روی ویندوز تنظیم شده است ({}).\nاین می‌تواند روی مسیر ترافیک و DNS شما اثر بگذارد.').format(info['server']))
             self.proxy_pill.show()
         else:
             self.proxy_pill.hide()
@@ -509,7 +510,7 @@ class TopBar(QWidget):
     def _on_internet_result(self, ms):
         connected = ms is not None
         color = COLORS["success"] if connected else COLORS["danger"]
-        self.status_lbl.setText("اینترنت: متصل" if connected else "پینگ بی‌پاسخ")
+        self.status_lbl.setText(tr('اینترنت: متصل') if connected else tr('پینگ بی‌پاسخ'))
         self.status_lbl.setStyleSheet(f"color: {COLORS['primary_text'] if connected else COLORS['danger']}; font-size: 11.5px; font-weight: 600; background: transparent; border: none;")
         self.dot.setStyleSheet(f"background-color: {color}; border-radius: 4px; border: none;")
         self._pulse_color = color
@@ -620,9 +621,9 @@ class CustomTitleBar(QWidget):
         self.max_btn = _WinCtrlButton("max")
         self.close_btn = _WinCtrlButton("close", is_close=True)
 
-        self.min_btn.setToolTip("کوچک کردن")
-        self.max_btn.setToolTip("بزرگ کردن")
-        self.close_btn.setToolTip("بستن")
+        self.min_btn.setToolTip(tr('کوچک کردن'))
+        self.max_btn.setToolTip(tr('بزرگ کردن'))
+        self.close_btn.setToolTip(tr('بستن'))
 
         self.min_btn.clicked.connect(self.window.showMinimized)
         self.max_btn.clicked.connect(self._toggle_max)
@@ -712,7 +713,7 @@ class ConnectingOverlay(QWidget):
         # می‌گیرند، Qt گاهی همچنان رنگ پس‌زمینه‌ی پیش‌فرض پالت (نه پس‌زمینه‌ی
         # واقعی کارت) را زیر متن رسم می‌کند — دقیقاً همان «ناهماهنگی بک‌گراند»
         # که این‌جا صریحاً رفع شده.
-        self.title_lbl = QLabel("در حال اتصال...")
+        self.title_lbl = QLabel(tr('در حال اتصال...'))
         self.title_lbl.setFont(pick_font(15, QFont.Weight.DemiBold))
         self.title_lbl.setStyleSheet(f"color: {COLORS['primary_text']}; background: transparent; border: none;")
         self.title_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -764,7 +765,7 @@ class ConnectingOverlay(QWidget):
     def show_for(self, name):
         if self.parent():
             self.setGeometry(self.parent().rect())
-        self.title_lbl.setText("در حال اتصال...")
+        self.title_lbl.setText(tr('در حال اتصال...'))
         self.title_lbl.setStyleSheet(f"color: {COLORS['primary_text']}; background: transparent; border: none;")
         self.name_lbl.setText(name)
         self.card.setStyleSheet(f"""
@@ -791,7 +792,7 @@ class ConnectingOverlay(QWidget):
         if not self.isVisible():
             return
         color = COLORS["success"] if ok else COLORS["danger"]
-        self.title_lbl.setText("متصل شد ✓" if ok else "اتصال ناموفق ✕")
+        self.title_lbl.setText(tr('متصل شد ✓') if ok else tr('اتصال ناموفق ✕'))
         self.title_lbl.setStyleSheet(f"color: {color}; background: transparent; border: none;")
         # هاله‌ی رنگی متناسب با نتیجه (سبز موفق / قرمز ناموفق) دور کارت —
         # فیدبک لحظه‌ای واضح‌تر از قبل که فقط رنگ متن عوض می‌شد.
@@ -825,7 +826,8 @@ class AdminRequestDialog(QDialog):
         self.result_action = self.EXIT
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setFixedSize(420, 448)
+        self.setFixedWidth(470)
+        self.setMinimumHeight(524)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -861,16 +863,14 @@ class AdminRequestDialog(QDialog):
         lay.addWidget(title)
 
         desc = rlabel(
-            "برای تغییر واقعی DNS سیستم و اجرای دستورات شبکه، Routivyx به دسترسی "
-            "مدیر (Administrator) نیاز دارد. با کلیک روی «اعطای دسترسی»، ویندوز "
-            "یک پنجره‌ی تأیید (UAC) نشان می‌دهد.",
+            tr('برای تغییر واقعی DNS سیستم و اجرای دستورات شبکه، Routivyx به دسترسی مدیر (Administrator) نیاز دارد. با کلیک روی «اعطای دسترسی»، ویندوز یک پنجره‌ی تأیید (UAC) نشان می‌دهد.'),
             12, COLORS["secondary_text"], wrap=True)
         desc.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         lay.addWidget(desc)
 
-        for icon, text in [("lock", "تغییر امن و مستقیم تنظیمات DNS ویندوز"),
-                            ("bolt", "سوییچ خودکار و آنی بدون وقفه"),
-                            ("shield", "بدون این دسترسی، اتصال DNS اعمال نمی‌شود")]:
+        for icon, text in [("lock", tr('تغییر امن و مستقیم تنظیمات DNS ویندوز')),
+                            ("bolt", tr('سوییچ خودکار و آنی بدون وقفه')),
+                            ("shield", tr('بدون این دسترسی، اتصال DNS اعمال نمی‌شود'))]:
             row = QHBoxLayout()
             row.setSpacing(8)
             row.addWidget(Icon(icon, 14, COLORS["primary_lime"]))
@@ -880,8 +880,8 @@ class AdminRequestDialog(QDialog):
 
         lay.addStretch()
 
-        self.always_admin_cb = QCheckBox("همیشه با دسترسی مدیر سیستم اجرا شو (دیگر این پیام را نشان نده)")
-        self.always_admin_cb.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self.always_admin_cb = QCheckBox(tr('همیشه با دسترسی مدیر سیستم اجرا شو (دیگر این پیام را نشان نده)'))
+        self.always_admin_cb.setLayoutDirection(ui_direction())
         self.always_admin_cb.setStyleSheet(f"""
             QCheckBox {{ color: {COLORS['secondary_text']}; font-size: 10px; spacing: 8px; }}
             QCheckBox::indicator {{
@@ -897,12 +897,12 @@ class AdminRequestDialog(QDialog):
         cb_row.addWidget(self.always_admin_cb)
         lay.addLayout(cb_row)
 
-        grant_btn = PillButton("اعطای دسترسی و ادامه", COLORS["accent_soft"], COLORS["accent_border"],
+        grant_btn = PillButton(tr('اعطای دسترسی و ادامه'), COLORS["accent_soft"], COLORS["accent_border"],
                                 COLORS["primary_lime"], qc(COLORS["primary_lime"], 45).name(QColor.NameFormat.HexArgb), h=42, icon="shield")
         grant_btn.clicked.connect(self._on_grant)
         lay.addWidget(grant_btn)
 
-        limited_btn = PillButton("ادامه بدون دسترسی ادمین (محدود)", COLORS["hover_subtle"], COLORS["border"],
+        limited_btn = PillButton(tr('ادامه بدون دسترسی ادمین (محدود)'), COLORS["hover_subtle"], COLORS["border"],
                                   COLORS["secondary_text"], COLORS["card_background_elevated"], h=36)
         limited_btn.clicked.connect(self._on_limited)
         lay.addWidget(limited_btn)

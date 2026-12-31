@@ -1,3 +1,5 @@
+
+from i18n import tr, leading_edge
 from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtWidgets import QFrame, QLabel, QHBoxLayout, QVBoxLayout
 from PyQt6.QtGui import QFont
@@ -22,24 +24,24 @@ class TrafficStrip(QFrame):
         row.setSpacing(24)
         col = QVBoxLayout()
         col.setSpacing(1)
-        col.addWidget(rlabel("ترافیک زنده",15,COLORS["primary_text"],QFont.Weight.Bold))
-        col.addWidget(rlabel("مجموع کارت‌های شبکه",11,COLORS["secondary_text"]))
+        col.addWidget(rlabel(tr('ترافیک زنده'),15,COLORS["primary_text"],QFont.Weight.Bold))
+        col.addWidget(rlabel(tr('مجموع کارت‌های شبکه'),11,COLORS["secondary_text"]))
         row.addLayout(col)
         self.values=[]
-        for title,color in (("↓   دریافت","primary_lime"),("↑   ارسال","cyan")):
+        for title,color in ((tr('↓   دریافت'),"primary_lime"),(tr('↑   ارسال'),"cyan")):
             group = QVBoxLayout()
             group.setSpacing(0)
             group.addWidget(rlabel(title,11,COLORS["secondary_text"]))
             label = QLabel("—")
             label.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-            label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            label.setAlignment(leading_edge())
             label.setStyleSheet(f"font: bold 16px Consolas;color:{COLORS[color]}")
             label.setMinimumWidth(120)
             group.addWidget(label)
             self.values.append(label)
             row.addLayout(group)
         row.addStretch()
-        action = primary_button("مقایسهٔ DNS",icon="bolt",width=148,height=38)
+        action = primary_button(tr('مقایسهٔ DNS'),icon="bolt",width=148,height=38)
         action.clicked.connect(lambda:navigate.emit("lab"))
         row.addWidget(action)
         self.timer=QTimer(self)

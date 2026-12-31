@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی «لیست DNS ها» + StatChip/FilterChip و گروه فیلتر."""
 
+from i18n import tr
+
 from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QVBoxLayout, QWidget
 )
@@ -16,7 +18,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import rlabel, animate_number_text, card_frame, ltr_label, make_scroll_area, qc
 from widgets_basic import AvatarBadge, FlowLayout, Icon
 from signals import GLOBAL_SIGNALS
@@ -56,9 +58,9 @@ class StatChip(QFrame):
         lay.addWidget(badge)
         col = QVBoxLayout()
         col.setSpacing(1)
-        v = QLabel(tr(value))
+        v = QLabel(value)
         v.setStyleSheet(f"color: {COLORS['primary_text']}; font-size: 15px; font-weight: 700;")
-        l = QLabel(tr(label))
+        l = QLabel(label)
         l.setStyleSheet(f"color: {COLORS['secondary_text']}; font-size: 10px;")
         col.addWidget(v)
         col.addWidget(l)
@@ -74,7 +76,7 @@ class FilterChip(QPushButton):
     غیرفعال می‌شود واقعاً هم بی‌رنگ (خاکستری) شود، نه اینکه سبز بماند."""
 
     def __init__(self, text, active=False, parent=None):
-        super().__init__(tr(text), parent)
+        super().__init__(text, parent)
         self.setCheckable(True)
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.setFixedHeight(32)
@@ -116,26 +118,26 @@ class DNSCatalogPage(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(4, 4, 4, 4)
         outer.setSpacing(14)
-        outer.addLayout(SimplePageHeader("لیست سرورهای DNS", "با ستاره، سرورها را به منتخب‌های داشبورد اضافه یا از آن حذف کنید."))
+        outer.addLayout(SimplePageHeader(tr('لیست سرورهای DNS'), tr('با ستاره، سرورها را به منتخب‌های داشبورد اضافه یا از آن حذف کنید.')))
 
         # فهرست کامل و واقعی کاتالوگ (نه فقط منتخب‌ها) — منبع این صفحه
         self.full_catalog = backend.catalog_as_list()
         fav_names = {d["name"] for d in DNS_DATA}
-        security_count = sum(1 for d in self.full_catalog if d["category"] in ("امنیت", "دورزدن"))
+        security_count = sum(1 for d in self.full_catalog if d["category"] in (tr('امنیت'), tr('دورزدن')))
 
         # ---- stats strip ----
         stats_row = QHBoxLayout()
         stats_row.setSpacing(12)
-        stats_row.addWidget(StatChip("server", str(len(self.full_catalog)), "سرور موجود", COLORS["cyan"]))
-        self.favorite_count = StatChip("star", str(len(fav_names)), "در منتخب‌ها", COLORS["warning"])
+        stats_row.addWidget(StatChip("server", str(len(self.full_catalog)), tr('سرور موجود'), COLORS["cyan"]))
+        self.favorite_count = StatChip("star", str(len(fav_names)), tr('در منتخب‌ها'), COLORS["warning"])
         stats_row.addWidget(self.favorite_count)
-        self.fastest_chip = StatChip("bolt", "در حال سنجش...", "سریع‌ترین پینگ", COLORS["primary_lime"])
+        self.fastest_chip = StatChip("bolt", tr('در حال سنجش...'), tr('سریع‌ترین پینگ'), COLORS["primary_lime"])
         stats_row.addWidget(self.fastest_chip)
-        stats_row.addWidget(StatChip("shield", str(security_count), "دسته امنیتی/دورزدن", COLORS["purple"]))
+        stats_row.addWidget(StatChip("shield", str(security_count), tr('دسته امنیتی/دورزدن'), COLORS["purple"]))
         stats_row.addStretch()
 
         self.ping_all_btn = PillButton(
-            "پینگ گرفتن از همه سرورها", COLORS["hover_subtle"], COLORS["border"],
+            tr('پینگ گرفتن از همه سرورها'), COLORS["hover_subtle"], COLORS["border"],
             COLORS["primary_text"], COLORS["card_background_elevated"], w=206, h=38, icon="bolt")
         self.ping_all_btn.clicked.connect(self._ping_all_servers)
 
@@ -156,7 +158,7 @@ class DNSCatalogPage(QWidget):
         sb_lay.setContentsMargins(12, 0, 12, 0)
         sb_lay.setSpacing(8)
         search_input = QLineEdit()
-        search_input.setPlaceholderText("جستجوی نام یا آی‌پی DNS...")
+        search_input.setPlaceholderText(tr('جستجوی نام یا آی‌پی DNS...'))
         search_input.setStyleSheet(f"QLineEdit {{ background: transparent; border: none; color: {COLORS['primary_text']}; font-size: 12px; }}")
         sb_lay.addWidget(Icon("search", 15, COLORS["muted_text"]))
         sb_lay.addWidget(search_input, 1)
@@ -168,7 +170,7 @@ class DNSCatalogPage(QWidget):
 
         chips_row = QHBoxLayout()
         chips_row.setSpacing(8)
-        self._categories = ["همه"] + sorted(set(d["category"] for d in self.full_catalog))
+        self._categories = [tr('همه')] + sorted(set(d["category"] for d in self.full_catalog))
         self._cat_chips = []
         for i, cat in enumerate(self._categories):
             chip = FilterChip(cat, active=(i == 0))
@@ -177,7 +179,7 @@ class DNSCatalogPage(QWidget):
         chips_row.addStretch()
         outer.addLayout(chips_row)
         self._cat_group = make_filter_group(self._cat_chips, on_change=lambda _=None: self._apply_filter())
-        self._active_category = "همه"
+        self._active_category = tr('همه')
 
         content = QWidget()
         self._flow_content = content
@@ -258,7 +260,7 @@ class DNSCatalogPage(QWidget):
             self._card_pings.append((dns, ping_dot, ping_val))
             is_active = dns["name"] == DNS_SERVICE.connected_name
             btn = PillButton(
-                "متصل ✓" if is_active else "اتصال",
+                tr('متصل ✓') if is_active else tr('اتصال'),
                 COLORS["accent_soft"] if is_active else COLORS["hover_subtle"],
                 COLORS["accent_border"] if is_active else COLORS["border"],
                 COLORS["primary_lime"] if is_active else COLORS["primary_text"],
@@ -270,7 +272,7 @@ class DNSCatalogPage(QWidget):
             self._card_buttons.append((dns, btn))
             self._catalog_cards.append((dns, card))
 
-        self.empty = rlabel("سروری پیدا نشد. فیلتر یا عبارت جست‌وجو را تغییر دهید.",12,COLORS["secondary_text"])
+        self.empty = rlabel(tr('سروری پیدا نشد. فیلتر یا عبارت جست‌وجو را تغییر دهید.'),12,COLORS["secondary_text"])
         outer.addWidget(self.empty)
         self.empty.hide()
         outer.addWidget(make_scroll_area(content), 1)
@@ -282,7 +284,7 @@ class DNSCatalogPage(QWidget):
     def _label_star(star, dns):
         star.symbol.filled = star.isChecked()
         star.symbol.set_color(COLORS["warning" if star.isChecked() else "secondary_text"])
-        action = "حذف از منتخب‌ها" if star.isChecked() else "افزودن به منتخب‌ها"
+        action = tr('حذف از منتخب‌ها') if star.isChecked() else tr('افزودن به منتخب‌ها')
         star.setToolTip(action)
         star.setAccessibleName(f"{action} • {dns['name']}")
 
@@ -294,7 +296,7 @@ class DNSCatalogPage(QWidget):
             keys.insert(0, key)
         if backend.save_settings(favorites=keys) is None:
             star.setChecked(not checked)
-            QMessageBox.warning(self, "خطا", "ذخیرهٔ منتخب‌ها ممکن نیست. فایل تنظیمات را بررسی کنید.")
+            QMessageBox.warning(self, tr('خطا'), tr('ذخیرهٔ منتخب‌ها ممکن نیست. فایل تنظیمات را بررسی کنید.'))
             return
         refresh_dns_data()
         self._label_star(star, dns)
@@ -306,15 +308,15 @@ class DNSCatalogPage(QWidget):
         for dns,btn in self._card_buttons:
             active = dns["name"]==name
             btn.setEnabled(not active)
-            btn.setText(tr("متصل ✓" if active else "اتصال"))
+            btn.setText(tr("متصل ✓") if active else tr('اتصال'))
 
     def _apply_filter(self):
         """فیلتر واقعی کارت‌ها بر اساس دسته‌ی انتخاب‌شده + متن جست‌وجو."""
         checked = self._cat_group.checkedId()
-        cat = self._categories[checked] if 0 <= checked < len(self._categories) else "همه"
+        cat = self._categories[checked] if 0 <= checked < len(self._categories) else tr('همه')
         query = self._search_input.text().strip().lower()
         for dns, card in self._catalog_cards:
-            cat_ok = (cat == "همه") or (dns["category"] == cat)
+            cat_ok = (cat == tr('همه')) or (dns["category"] == cat)
             text_ok = (not query) or (query in dns["name"].lower()
                                       or query in dns["primary"].lower()
                                       or query in dns.get("secondary", "").lower())
@@ -336,8 +338,8 @@ class DNSCatalogPage(QWidget):
         if not ok:
             btn.setEnabled(True)
             btn.setText(tr("اتصال"))
-            QMessageBox.warning(self, "خطا در اتصال DNS",
-                                 err or "اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.")
+            QMessageBox.warning(self, tr('خطا در اتصال DNS'),
+                                 err or tr('اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.'))
             return
         DNS_SERVICE.set_connected(dns["name"])
         GLOBAL_SIGNALS.dns_connected.emit(dns)
@@ -360,7 +362,7 @@ class DNSCatalogPage(QWidget):
         best_val = None
         for (dns, dot, val), ms in zip(self._card_pings, results):
             if ms is None:
-                val.setText("بی‌پاسخ")
+                val.setText(tr('بی‌پاسخ'))
                 val.setStyleSheet(f"color: {COLORS['danger']}; font-size: 11px; font-weight: 600;")
                 dot.setStyleSheet(f"background-color: {COLORS['danger']}; border-radius: 4px; border: none;")
                 continue
@@ -370,7 +372,7 @@ class DNSCatalogPage(QWidget):
             animate_number_text(val, ms, " ms")
             if best_val is None or ms < best_val:
                 best_val = ms
-        self.fastest_chip.set_value(f"{best_val} ms" if best_val is not None else "بی‌پاسخ")
+        self.fastest_chip.set_value(f"{best_val} ms" if best_val is not None else tr('بی‌پاسخ'))
         self.ping_all_btn.setEnabled(True)
         if hasattr(self.ping_all_btn, "_label"):
             self.ping_all_btn._label.setText(tr("پینگ گرفتن از همه سرورها"))

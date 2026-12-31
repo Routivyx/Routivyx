@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """فایروال ویندوز، فایل hosts و پراکسی سیستم."""
 
+from i18n import tr
+
 import os
 import re
 import shutil
@@ -34,8 +36,8 @@ def set_firewall_profile(profile, enabled):
     value = "True" if enabled else "False"
     code, out = run_ps(f"Set-NetFirewallProfile -Profile {profile} -Enabled {value}", timeout=25)
     if code == 0:
-        return True, f"فایروال {profile} {'روشن' if enabled else 'خاموش'} شد."
-    return False, out.strip() or "تغییر وضعیت فایروال ناموفق بود (دسترسی ادمین لازم است)."
+        return True, tr('فایروال {} {} شد.').format(profile, tr('روشن') if enabled else tr('خاموش'))
+    return False, out.strip() or tr('تغییر وضعیت فایروال ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def list_rules(direction=None, enabled_only=False, limit=600):
@@ -123,20 +125,20 @@ def set_rule_enabled(name, enabled):
     verb = "Enable" if enabled else "Disable"
     code, out = run_ps(f'{verb}-NetFirewallRule -Name "{name}"', timeout=25)
     if code == 0:
-        return True, "قانون " + ("فعال" if enabled else "غیرفعال") + " شد."
-    return False, out.strip() or "تغییر قانون ناموفق بود (دسترسی ادمین لازم است)."
+        return True, tr('قانون ') + (tr('فعال') if enabled else tr('غیرفعال')) + tr(' شد.')
+    return False, out.strip() or tr('تغییر قانون ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def delete_rule(name):
     code, out = run_ps(f'Remove-NetFirewallRule -Name "{name}" -Confirm:$false', timeout=25)
-    return code == 0, out.strip() or "قانون حذف شد."
+    return code == 0, out.strip() or tr('قانون حذف شد.')
 
 
 def add_rule(display_name, direction="Inbound", action="Allow", protocol="TCP",
              local_port="", program="", profile="Any"):
     """قانون تازه می‌سازد — میان‌بر رایج: «پورت ۳۰۰۰ برنامه‌ام را باز کن»."""
     if not display_name.strip():
-        return False, "نام قانون خالی است."
+        return False, tr('نام قانون خالی است.')
     parts = [
         f'New-NetFirewallRule -DisplayName "{display_name}"',
         f"-Direction {direction}", f"-Action {action}", f"-Profile {profile}",
@@ -149,13 +151,13 @@ def add_rule(display_name, direction="Inbound", action="Allow", protocol="TCP",
             parts.append(f"-LocalPort {local_port}")
     code, out = run_ps(" ".join(parts), timeout=30)
     if code == 0:
-        return True, "قانون ساخته شد."
-    return False, out.strip() or "ساخت قانون ناموفق بود (دسترسی ادمین لازم است)."
+        return True, tr('قانون ساخته شد.')
+    return False, out.strip() or tr('ساخت قانون ناموفق بود (دسترسی ادمین لازم است).')
 
 
 def reset_firewall():
     code, out = run("netsh advfirewall reset", timeout=30)
-    return code == 0, out.strip() or "فایروال به تنظیمات پیش‌فرض برگشت."
+    return code == 0, out.strip() or tr('فایروال به تنظیمات پیش‌فرض برگشت.')
 
 
 # ---------------------------------------------------------------------------
@@ -232,11 +234,11 @@ def write_hosts(entries, preserve_header=True):
         with open(hosts_path(), "w", encoding="utf-8") as fh:
             fh.write(body)
         flush_dns_cache()
-        return True, "فایل hosts ذخیره شد."
+        return True, tr('فایل hosts ذخیره شد.')
     except PermissionError:
-        return False, "اجازه‌ی نوشتن نیست — برنامه را با دسترسی ادمین اجرا کنید."
+        return False, tr('اجازه‌ی نوشتن نیست — برنامه را با دسترسی ادمین اجرا کنید.')
     except OSError as exc:
-        return False, f"نوشتن ناموفق بود: {exc}"
+        return False, tr('نوشتن ناموفق بود: {}').format(exc)
 
 
 def backup_hosts():
@@ -254,13 +256,13 @@ def backup_hosts():
 def restore_hosts():
     src = os.path.join(os.path.dirname(hosts_path()), "hosts.aidns.bak")
     if not os.path.exists(src):
-        return False, "نسخه‌ی پشتیبانی وجود ندارد."
+        return False, tr('نسخه‌ی پشتیبانی وجود ندارد.')
     try:
         shutil.copy2(src, hosts_path())
         flush_dns_cache()
-        return True, "فایل hosts از نسخه‌ی پشتیبان بازگردانی شد."
+        return True, tr('فایل hosts از نسخه‌ی پشتیبان بازگردانی شد.')
     except OSError as exc:
-        return False, f"بازگردانی ناموفق بود: {exc}"
+        return False, tr('بازگردانی ناموفق بود: {}').format(exc)
 
 
 def flush_dns_cache():
@@ -294,7 +296,7 @@ def get_proxy():
 def set_proxy(server, bypass="<local>"):
     """پراکسی دستی را روشن می‌کند. `server` مثل `127.0.0.1:8080`."""
     if not re.match(r"^[^\s:]+:\d{1,5}$", server.strip()):
-        return False, "قالب درست: host:port — مثلاً 127.0.0.1:8080"
+        return False, tr('قالب درست: host:port — مثلاً 127.0.0.1:8080')
     script = (
         f'Set-ItemProperty -Path "{_PROXY_KEY}" -Name ProxyServer -Value "{server.strip()}"; '
         f'Set-ItemProperty -Path "{_PROXY_KEY}" -Name ProxyOverride -Value "{bypass}"; '
@@ -302,7 +304,7 @@ def set_proxy(server, bypass="<local>"):
     )
     code, out = run_ps(script, timeout=20)
     _refresh_wininet()
-    return (code == 0), (out.strip() or "پراکسی سیستم فعال شد.")
+    return (code == 0), (out.strip() or tr('پراکسی سیستم فعال شد.'))
 
 
 def disable_proxy():
@@ -312,16 +314,16 @@ def disable_proxy():
     )
     code, out = run_ps(script, timeout=20)
     _refresh_wininet()
-    return (code == 0), (out.strip() or "پراکسی سیستم غیرفعال شد.")
+    return (code == 0), (out.strip() or tr('پراکسی سیستم غیرفعال شد.'))
 
 
 def set_pac(url):
     if not url.lower().startswith(("http://", "https://", "file://")):
-        return False, "آدرس PAC باید با http:// یا https:// شروع شود."
+        return False, tr('آدرس PAC باید با http:// یا https:// شروع شود.')
     code, out = run_ps(
         f'Set-ItemProperty -Path "{_PROXY_KEY}" -Name AutoConfigURL -Value "{url}"', timeout=20)
     _refresh_wininet()
-    return (code == 0), (out.strip() or "اسکریپت PAC تنظیم شد.")
+    return (code == 0), (out.strip() or tr('اسکریپت PAC تنظیم شد.'))
 
 
 def _refresh_wininet():

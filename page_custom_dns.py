@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """صفحه‌ی «DNS دستی» (افزودن/مدیریت DNS سفارشی کاربر)."""
 
+from i18n import tr, ui_direction, leading_edge
+
 import ipaddress
 
 from PyQt6.QtWidgets import (
@@ -18,7 +20,7 @@ from PyQt6.QtGui import (
 
 import dns_backend as backend
 
-from theme import COLORS, tr
+from theme import COLORS
 from ui_utils import add_shadow, card_frame, inner_card_frame, ltr_label, qc, right_hug, rlabel, style_combobox, StyledComboBox
 from widgets_basic import AvatarBadge, Icon, ResponsiveRow
 from signals import GLOBAL_SIGNALS
@@ -43,7 +45,7 @@ class CustomDNSPage(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(4, 4, 4, 4)
         outer.setSpacing(14)
-        outer.addLayout(SimplePageHeader("افزودن DNS دستی", "یک سرور DNS سفارشی اضافه کنید یا موارد قبلی را مدیریت کنید"))
+        outer.addLayout(SimplePageHeader(tr('افزودن DNS دستی'), tr('یک سرور DNS سفارشی اضافه کنید یا موارد قبلی را مدیریت کنید')))
 
         # ---- right (first-added): the add-DNS form ----
         card = card_frame()
@@ -58,7 +60,7 @@ class CustomDNSPage(QWidget):
         form_title = QHBoxLayout()
         form_title.setSpacing(6)
         form_title.addWidget(Icon("plus", 14, COLORS["primary_lime"]))
-        form_title.addWidget(rlabel("افزودن DNS سفارشی", 13, COLORS["primary_text"], QFont.Weight.DemiBold))
+        form_title.addWidget(rlabel(tr('افزودن DNS سفارشی'), 13, COLORS["primary_text"], QFont.Weight.DemiBold))
         form_title.addStretch()
         lay.addLayout(form_title)
 
@@ -79,8 +81,8 @@ class CustomDNSPage(QWidget):
             if ltr:
                 e.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             else:
-                e.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
-                e.setAlignment(Qt.AlignmentFlag.AlignRight)
+                e.setLayoutDirection(ui_direction())
+                e.setAlignment(leading_edge())
             e.setStyleSheet(f"""
                 QLineEdit {{ background-color: {COLORS['input_background']}; border: 1px solid {COLORS['border']};
                     border-radius: 9px; padding: 0 12px; color: {COLORS['primary_text']}; font-size: 12px; }}
@@ -90,29 +92,29 @@ class CustomDNSPage(QWidget):
             lay.addLayout(block)
             return e
 
-        self.name_edit = field("نام سرور", "مثلاً DNS شخصی من")
-        self.dns1_edit = field("آدرس IP اول (Primary)", "8.8.8.8", ltr=True)
-        self.dns2_edit = field("آدرس IP دوم (Secondary)", "8.8.4.4", ltr=True)
+        self.name_edit = field(tr('نام سرور'), tr('مثلاً DNS شخصی من'))
+        self.dns1_edit = field(tr('آدرس IP اول (Primary)'), "8.8.8.8", ltr=True)
+        self.dns2_edit = field(tr('آدرس IP دوم (Secondary)'), "8.8.4.4", ltr=True)
 
         self.name_edit.setMaxLength(64)
         proto_block = QVBoxLayout()
         proto_block.setSpacing(6)
-        proto_block.addLayout(right_hug(rlabel("پروتکل", 11, COLORS["secondary_text"])))
+        proto_block.addLayout(right_hug(rlabel(tr('پروتکل'), 11, COLORS["secondary_text"])))
         proto_combo = StyledComboBox()
         proto_combo.addItems(["Plain / UDP"])
-        proto_combo.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        proto_combo.setLayoutDirection(ui_direction())
         style_combobox(proto_combo, COLORS["cyan"])
         proto_block.addWidget(proto_combo)
         lay.addLayout(proto_block)
         self.proto_combo = proto_combo
 
-        self.save_btn = PillButton("ذخیره و اتصال", COLORS["primary_lime"], COLORS["primary_lime"],
+        self.save_btn = PillButton(tr('ذخیره و اتصال'), COLORS["primary_lime"], COLORS["primary_lime"],
                                     COLORS["accent_text_on"], COLORS["lime_dark"], h=40)
         self.save_btn.clicked.connect(self._save_and_connect)
         lay.addWidget(self.save_btn)
 
         from ui_kit import ghost_button
-        store = ghost_button("فقط ذخیره", height=36)
+        store = ghost_button(tr('فقط ذخیره'), height=36)
         self.store_btn = store
         store.clicked.connect(lambda: self._save_and_connect(connect=False))
         lay.addWidget(store)
@@ -129,7 +131,7 @@ class CustomDNSPage(QWidget):
         s_title = QHBoxLayout()
         s_title.setSpacing(6)
         s_title.addWidget(Icon("history", 14, COLORS["secondary_text"]))
-        s_title.addWidget(rlabel("سرورهای سفارشی ذخیره‌شده", 13, COLORS["primary_text"], QFont.Weight.DemiBold))
+        s_title.addWidget(rlabel(tr('سرورهای سفارشی ذخیره‌شده'), 13, COLORS["primary_text"], QFont.Weight.DemiBold))
         s_title.addStretch()
         s_lay.addLayout(s_title)
 
@@ -150,13 +152,13 @@ class CustomDNSPage(QWidget):
         t_title = QHBoxLayout()
         t_title.setSpacing(6)
         t_title.addWidget(Icon("info", 14, COLORS["cyan"]))
-        t_title.addWidget(rlabel("راهنمای سریع", 12, COLORS["primary_text"], QFont.Weight.DemiBold))
+        t_title.addWidget(rlabel(tr('راهنمای سریع'), 12, COLORS["primary_text"], QFont.Weight.DemiBold))
         t_title.addStretch()
         t_lay.addLayout(t_title)
         for tip in [
-            "آی‌پی‌ها را دقیق و بدون فاصله وارد کنید.",
-            "این صفحه فقط DNS معمولی IPv4 را تنظیم می‌کند.",
-            "با ذخیرهٔ تنها، تنظیمات شبکه تغییر نمی‌کند.",
+            tr('آی‌پی‌ها را دقیق و بدون فاصله وارد کنید.'),
+            tr('این صفحه فقط DNS معمولی IPv4 را تنظیم می‌کند.'),
+            tr('با ذخیرهٔ تنها، تنظیمات شبکه تغییر نمی‌کند.'),
         ]:
             tip_row = QHBoxLayout()
             tip_row.setSpacing(6)
@@ -205,7 +207,7 @@ class CustomDNSPage(QWidget):
             self.empty_lbl.setText(tr("هنوز DNS سفارشی‌ای ذخیره نکرده‌اید."))
         except (ValueError, OSError):
             saved = []
-            self.empty_lbl.setText("خواندن custom_dns.json ممکن نیست. فایل را بررسی کنید.")
+            self.empty_lbl.setText(tr('خواندن custom_dns.json ممکن نیست. فایل را بررسی کنید.'))
         if not saved:
             self.s_lay.addWidget(self.empty_lbl)
             self.empty_lbl.show()
@@ -223,7 +225,7 @@ class CustomDNSPage(QWidget):
         for item, button in self._connections:
             connected = self._matches(item)
             button.setEnabled(not connected)
-            button.setText(tr("متصل ✓" if connected else "اتصال"))
+            button.setText(tr("متصل ✓") if connected else tr('اتصال'))
 
     def _build_saved_card(self, item):
         card = inner_card_frame()
@@ -249,7 +251,7 @@ class CustomDNSPage(QWidget):
         name_row = QHBoxLayout()
         name_row.setSpacing(6)
         name_row.addWidget(rlabel(item["name"], 13, COLORS["primary_text"], QFont.Weight.DemiBold))
-        cat = QLabel(item.get("category", "سفارشی"))
+        cat = QLabel(item.get("category", tr('سفارشی')))
         cat.setStyleSheet(f"""
             color: {item.get('color', COLORS['purple'])};
             background-color: {qc(item.get('color', COLORS['purple']), 22).name(QColor.NameFormat.HexArgb)};
@@ -264,7 +266,7 @@ class CustomDNSPage(QWidget):
 
         del_btn = IconButton("trash", 28, COLORS["secondary_text"],
                              hover_bg=qc(COLORS["danger"], 28).name(QColor.NameFormat.HexArgb))
-        del_btn.setToolTip("حذف")
+        del_btn.setToolTip(tr('حذف'))
         del_btn.clicked.connect(lambda _=False, it=item: self._delete_saved(it))
         top.addWidget(del_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         lay.addLayout(top)
@@ -287,7 +289,7 @@ class CustomDNSPage(QWidget):
         bottom.addStretch()
         is_active = self._matches(item)
         connect_btn = PillButton(
-            "متصل ✓" if is_active else "اتصال",
+            tr('متصل ✓') if is_active else tr('اتصال'),
             COLORS["accent_soft"] if is_active else COLORS["hover_subtle"],
             COLORS["accent_border"] if is_active else COLORS["border"],
             COLORS["primary_lime"] if is_active else COLORS["primary_text"],
@@ -301,7 +303,7 @@ class CustomDNSPage(QWidget):
         from PyQt6 import sip
         ping_worker = PingWorker(item["primary"])
         ping_worker.finished_ping.connect(
-            lambda ms, lbl=ping_lbl: not sip.isdeleted(lbl) and lbl.setText(f"{ms} ms" if ms is not None else "بی‌پاسخ"))
+            lambda ms, lbl=ping_lbl: not sip.isdeleted(lbl) and lbl.setText(f"{ms} ms" if ms is not None else tr('بی‌پاسخ')))
         ping_worker.finished_ping.connect(
             lambda ms, lbl=ping_lbl: not sip.isdeleted(lbl) and lbl.setStyleSheet(
                 f"color: {(COLORS['success'] if ms and ms < 80 else COLORS['warning'] if ms else COLORS['danger'])}; "
@@ -312,35 +314,35 @@ class CustomDNSPage(QWidget):
 
     def _delete_saved(self, item):
         confirm = QMessageBox.question(
-            self, "حذف DNS سفارشی", f"«{item['name']}» حذف شود؟",
+            self, tr('حذف DNS سفارشی'), tr('«{}» حذف شود؟').format(item['name']),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         if confirm == QMessageBox.StandardButton.Yes:
             if backend.remove_custom_dns(item["name"], item["primary"]) is None:
-                QMessageBox.warning(self, "خطا", "سرور حذف نشد. دسترسی به فایل را بررسی کنید.")
+                QMessageBox.warning(self, tr('خطا'), tr('سرور حذف نشد. دسترسی به فایل را بررسی کنید.'))
                 return
             self._render_saved()
 
     def _save_and_connect(self, checked=False, connect=True):
-        name = self.name_edit.text().strip() or "DNS سفارشی"
+        name = self.name_edit.text().strip() or tr('DNS سفارشی')
         ip1 = self.dns1_edit.text().strip()
         ip2 = self.dns2_edit.text().strip()
         if not _is_valid_ipv4(ip1):
-            QMessageBox.warning(self, "آی‌پی نامعتبر", "لطفاً DNS اول را به‌صورت یک آدرس IPv4 صحیح وارد کنید (مثلاً 8.8.8.8).")
+            QMessageBox.warning(self, tr('آی‌پی نامعتبر'), tr('لطفاً DNS اول را به‌صورت یک آدرس IPv4 صحیح وارد کنید (مثلاً 8.8.8.8).'))
             return
         if ip2 and not _is_valid_ipv4(ip2):
-            QMessageBox.warning(self, "آی‌پی نامعتبر", "لطفاً DNS دوم را به‌صورت صحیح وارد کنید یا خالی بگذارید.")
+            QMessageBox.warning(self, tr('آی‌پی نامعتبر'), tr('لطفاً DNS دوم را به‌صورت صحیح وارد کنید یا خالی بگذارید.'))
             return
         if backend.add_custom_dns(name, ip1, ip2, self.proto_combo.currentText()) is None:
-            QMessageBox.warning(self, "خطا", "سرور ذخیره نشد. فایل custom_dns.json و دسترسی نوشتن را بررسی کنید.")
+            QMessageBox.warning(self, tr('خطا'), tr('سرور ذخیره نشد. فایل custom_dns.json و دسترسی نوشتن را بررسی کنید.'))
             return
         self._render_saved()
         item = {"name": name, "primary": ip1, "secondary": ip2 or ip1,
-                "category": "سفارشی", "icon": "server", "color": COLORS["purple"],
-                "protocol": self.proto_combo.currentText(), "location": "تعریف‌شده توسط کاربر", "loc_code": None}
+                "category": tr('سفارشی'), "icon": "server", "color": COLORS["purple"],
+                "protocol": self.proto_combo.currentText(), "location": tr('تعریف‌شده توسط کاربر'), "loc_code": None}
         if connect:
             self._connect_saved(item, self.save_btn)
         else:
-            toast(self, "سرور ذخیره شد. DNS سیستم تغییر نکرد.")
+            toast(self, tr('سرور ذخیره شد. DNS سیستم تغییر نکرد.'))
 
     def _connect_saved(self, item, btn):
         btn.setEnabled(False)
@@ -356,7 +358,7 @@ class CustomDNSPage(QWidget):
             DNS_SERVICE.set_connected(item["name"])
             GLOBAL_SIGNALS.dns_connected.emit(item)
             self._render_saved()
-            QMessageBox.information(self, "متصل شد", f"DNS «{item['name']}» با موفقیت اعمال شد.")
+            QMessageBox.information(self, tr('متصل شد'), tr('DNS «{}» با موفقیت اعمال شد.').format(item['name']))
         else:
-            QMessageBox.warning(self, "خطا در اتصال DNS",
-                                 err or "اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.")
+            QMessageBox.warning(self, tr('خطا در اتصال DNS'),
+                                 err or tr('اعمال DNS ناموفق بود. برنامه را با دسترسی ادمین اجرا کنید.'))
