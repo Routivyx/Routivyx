@@ -1,10 +1,10 @@
-<table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>
+![Routivyx](docs/banner.jpg)
 
 [English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/) · [Report an issue](https://github.com/Routivyx/Routivyx/issues)
 
-<p align="center"><img src="assets/icon_256.png" width="88" alt=""></p>
-<h1 align="center">Routivyx</h1>
-<p align="center"><strong>Which DNS resolver answers reliably on your connection?</strong><br>Compare real DNS replies, inspect a Windows adapter and keep a way back.</p>
+# Routivyx · Your Windows network toolkit
+
+Compare game regions, track packet loss and let Smart DNS choose a resolver based on your connection.
 
 <p align="center">
 <a href="https://github.com/Routivyx/Routivyx/actions/workflows/windows.yml"><img src="https://github.com/Routivyx/Routivyx/actions/workflows/windows.yml/badge.svg" alt="Windows tests and build"></a>
@@ -17,6 +17,23 @@
 Extract the entire ZIP and run `Routivyx.exe` beside `_internal`. This portable build is unsigned.
 
 > **3.1.0 preview for Windows.** Start in limited mode. Choose English (LTR) or Persian (RTL) at first launch. Elevated writes and recovery across reboots still need field testing.
+
+## Which region should I try first?
+
+Press Ctrl+K and search for “game”. Retest all 10 games or refresh one card. Find the region with the lowest measured latency for Valorant, League of Legends, CS2, Dota 2, Fortnite, Apex Legends, PUBG, Call of Duty, Overwatch 2 and Rainbow Six.
+
+![Game ping with sample regional results](docs/game-en.png)
+
+*Sample readings. Riot games use regional API hosts. Other titles share public targets. Check the actual match latency in your game.*
+
+## Inside the toolbox
+
+- **Connection quality** — Watch ping history, jitter and packet loss. Trace individual hops with MTR and test download and upload speed.
+- **Smart DNS** — Measure first or enable automatic switching. A candidate needs three replies and two consecutive wins. With a fully responsive current resolver, its score must improve by at least 15% and 5 ms.
+- **Wi-Fi and adapters** — Compare signal strength, review saved networks and keep adapter profiles for static IP, DHCP, DNS and MTU settings.
+- **Routes and devices** — Follow Windows routes, inspect ARP neighbors and see which connections and ports are open on your PC.
+- **Firewall and recovery** — Review firewall rules, system proxy and hosts entries. Check the repair wizard before changing network settings.
+- **Developer tools** — Send HTTP requests, inspect TLS certificates, query DNS records or open the built-in terminal.
 
 ![Routivyx DNS Lab with illustrative responses on an Ethernet adapter](docs/lab-en.png)
 *Sample data. Resolver order will vary by network and time.*
@@ -57,10 +74,11 @@ Use PowerShell on Windows with Python 3.14. From a fresh checkout run
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python -m unittest -v
-python main.py --self-test --lang=en
-python main.py --self-test --lang=fa
-pythonw Routivyx.pyw
+$env:PYTHONPATH = "$PWD\src"
+python -m unittest discover -s tests -v
+python src/main.py --self-test --lang=en
+python src/main.py --self-test --lang=fa
+pythonw src/Routivyx.pyw
 ```
 
 Run `.\build.bat` in the same environment to test, package and smoke-test the EXE. Keep `dist\Routivyx\_internal` beside `Routivyx.exe`. Packaged self-test failures go to `%TEMP%\Routivyx-self-test-*.log`.
@@ -73,8 +91,10 @@ Settings, custom entries, one-step backups, profiles and history live under `%AP
 
 ## Contribute
 
-Start with `resolver_lab.py` for ranking, `dns_backend.py` for DNS changes, `netkit/` for network tools and `nav_registry.py` for navigation. Include a regression test with fixes. Offline tests simulate DNS writes. The offscreen self-test uses temporary data and may read local adapter status.
+Start with `src/resolver_lab.py` for ranking, `src/dns_backend.py` for DNS changes, `src/netkit/` for network tools and `src/nav_registry.py` for navigation. Include a regression test with fixes. Offline tests simulate DNS writes. The offscreen self-test uses temporary data and may read local adapter status.
 
 In [issues](https://github.com/Routivyx/Routivyx/issues), include Windows version, permission mode, steps and expected behavior. Remove IPs, SSIDs and credentials. Test privileged operations only on a disposable Windows machine.
 
 © 2026 Nima Ebrahimi · [GPL-3.0-only](LICENSE) · [Vazirmatn font license](fonts/OFL.txt)
+
+<table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>

@@ -22,11 +22,12 @@ if errorlevel 1 (
 )
 
 echo [2/3] Checking offline network and UI workflows...
-python -m unittest -q
+set "PYTHONPATH=%~dp0src;%PYTHONPATH%"
+python -m unittest discover -s tests -q
 if errorlevel 1 goto :error
-python main.py --self-test --lang=fa
+python src/main.py --self-test --lang=fa
 if errorlevel 1 goto :error
-python main.py --self-test --lang=en
+python src/main.py --self-test --lang=en
 if errorlevel 1 goto :error
 
 echo [3/3] Building Routivyx with PyInstaller...

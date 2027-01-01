@@ -18,8 +18,8 @@ if os.path.isdir("assets"):
     datas.append(("assets/icon_256.png", "assets"))
 
 a = Analysis(
-    ["main.py"],
-    pathex=[],
+    ["src/main.py"],
+    pathex=["src"],
     binaries=[],
     datas=datas,
     hiddenimports=[

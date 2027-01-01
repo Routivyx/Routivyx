@@ -1,16 +1,33 @@
-<table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>
+![Routivyx](docs/banner.jpg)
 
 [English](README.md) · [فارسی](README.fa.md) · [Website](https://routivyx.github.io/fa.html) · [گزارش مشکل](https://github.com/Routivyx/Routivyx/issues)
 
 <div dir="rtl" lang="fa">
 
-# Routivyx 3.1.0 | روتیویکس
+# Routivyx · جعبه‌ابزار شبکه برای ویندوز
 
-ابزار دسکتاپ ویندوز برای مدیریت DNS و عیب‌یابی شبکه. در اولین اجرا، فارسی راست‌به‌چپ یا انگلیسی چپ‌به‌راست را انتخاب کنید.
+پینگ منطقه‌های بازی را مقایسه کنید، افت بسته را زیر نظر بگیرید و انتخاب DNS را به نتیجهٔ سنجش اتصال خودتان بسپارید.
 
 [دانلود نسخهٔ آزمایشی ویندوز ۶۴ بیتی](https://github.com/Routivyx/Routivyx/releases/download/v3.1.0-preview/Routivyx-3.1.0-preview-win64.zip) · [یادداشت انتشار و SHA-256](https://github.com/Routivyx/Routivyx/releases/tag/v3.1.0-preview)
 
 **نسخهٔ آزمایشی** · آزمون تغییر واقعی DNS با دسترسی مدیر و بازیابی پس از راه‌اندازی مجدد هنوز کامل نشده است. ابتدا با دسترسی محدود امتحان کنید.
+
+## کدام منطقه را برای بازی امتحان کنم؟
+
+با Ctrl+K «بازی» را پیدا کنید. یک کارت یا هر ۱۰ بازی را دوباره بسنجید و کم‌تأخیرترین منطقهٔ پاسخ‌گو را ببینید. بازی‌ها شامل Valorant، League of Legends، CS2، Dota 2، Fortnite، Apex Legends، PUBG، Call of Duty، Overwatch 2 و Rainbow Six هستند.
+
+![پینگ بازی‌ها با نتایج نمونهٔ منطقه‌ای](docs/game-fa.png)
+
+*اعداد نمونه‌اند. برای بازی‌های رایوت، میزبان‌های API منطقه‌ای سنجیده می‌شوند. بقیه از مقصدهای عمومی مشترک استفاده می‌کنند. پینگ مسابقه را داخل بازی بررسی کنید.*
+
+## داخل جعبه‌ابزار
+
+- **کیفیت اتصال** — تاریخچهٔ پینگ، نوسان تأخیر و افت بسته را ببینید. با MTR مسیر را گام‌به‌گام بررسی کنید و سرعت دانلود و آپلود را بسنجید.
+- **انتخاب هوشمند DNS** — فقط بسنجید یا تغییر خودکار را فعال کنید. سه پاسخ موفق و دو برد پیاپی لازم است. اگر سرور فعلی هر سه پاسخ را بدهد، امتیاز گزینهٔ جدید باید دست‌کم ۱۵٪ و ۵ میلی‌ثانیه بهتر باشد.
+- **وای‌فای و کارت شبکه** — قدرت سیگنال و شبکه‌های ذخیره‌شده را بررسی کنید. برای اتصال‌های مختلف پروفایل بسازید و IP ثابت، DHCP، DNS و MTU را مدیریت کنید.
+- **مسیرها و دستگاه‌ها** — جدول مسیرهای ویندوز، همسایه‌های ARP، اتصال‌های فعال و پورت‌های باز رایانه را ببینید.
+- **فایروال و تعمیر شبکه** — قواعد فایروال، پراکسی سیستم و فایل hosts را بررسی کنید. برای رفع مشکل اتصال از راهنمای تعمیر شبکه کمک بگیرید.
+- **ابزار توسعه** — درخواست HTTP بفرستید، گواهی TLS و رکوردهای DNS را بررسی کنید یا ترمینال داخلی را باز کنید.
 
 ![آزمایشگاه با داده‌های نمونه](docs/lab.png)
 
@@ -74,10 +91,11 @@
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m unittest -v
-python main.py --self-test --lang=en
-python main.py --self-test --lang=fa
-pythonw Routivyx.pyw
+$env:PYTHONPATH = "$PWD\src"
+python -m unittest discover -s tests -v
+python src/main.py --self-test --lang=en
+python src/main.py --self-test --lang=fa
+pythonw src/Routivyx.pyw
 .\build.bat
 ```
 
@@ -92,3 +110,5 @@ pythonw Routivyx.pyw
 کد برنامه با [مجوز GPL-3.0-only](LICENSE) و قلم وزیرمتن با [مجوز OFL](fonts/OFL.txt) منتشر می‌شود.
 
 </div>
+
+<table><tr><td><a href="https://github.com/nima-globals"><img src="https://avatars.githubusercontent.com/u/86292313?v=4" width="66" alt="Nima Ebrahimi"></a></td><td><b>Created by Nima Ebrahimi · نیما ابراهیمی</b><br><a href="https://github.com/nima-globals">@nima-globals</a> · <a href="https://nimaebrahimi.ir/">Portfolio</a> · <a href="https://nimaglobals.ir/">Nima Globals</a></td></tr></table>

@@ -22,7 +22,7 @@ class LanguageTests(unittest.TestCase):
             self.assertEqual(select_language([], path), "en")
 
     def test_source_messages(self):
-        root = Path(__file__).parent
+        root = Path(__file__).resolve().parents[1] / "src"
         used = set()
         for folder in (root, root / "netkit"):
             for path in folder.glob("*.py"):

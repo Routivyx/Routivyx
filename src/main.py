@@ -27,7 +27,7 @@ def main():
     ):
         from welcome import LanguagePicker
         app = QApplication(sys.argv)
-        icon = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets" / "icon_256.png"
+        icon = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent)) / "assets" / "icon_256.png"
         picker = LanguagePicker(str(icon))
         if not picker.exec():
             return
